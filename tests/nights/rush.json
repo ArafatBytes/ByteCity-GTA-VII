@@ -1,0 +1,831 @@
+{
+ "night": "rush",
+ "about": "Rush of 20 money-out events (transfer / MFS / card / bill) on two accounts fired at the same instant; totals exceed the balances; answers must follow seq order exactly (no overspend).",
+ "path": "main",
+ "waves": [],
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "S-rush",
+    "seq": 1,
+    "type": "SESSION_START",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "received_at": "2026-12-10T22:00:00+06:00",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T06:00:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-401",
+       "customer_id": "C-401",
+       "balance": 100000
+      },
+      {
+       "account_id": "A-402",
+       "customer_id": "C-402",
+       "balance": 30000
+      }
+     ],
+     "rules": {
+      "version": "R-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-1",
+        "priority": 10,
+        "enabled": true,
+        "text": "If the amount is more than 99999999 Taka, decline it as an account takeover, and don't check any further rules."
+       }
+      ]
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-rush",
+    "seq": 2,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:10:00+06:00",
+    "received_at": "2026-12-10T22:10:00+06:00",
+    "customer": {
+     "id": "C-401",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-401",
+    "amount": 9000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-0",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "rush",
+   "block": 0,
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 91000,
+    "facts": {}
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-rush",
+    "seq": 3,
+    "type": "MFS_CASHOUT",
+    "ts": "2026-12-10T22:11:00+06:00",
+    "received_at": "2026-12-10T22:11:00+06:00",
+    "customer": {
+     "id": "C-401",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-401",
+    "amount": 8000,
+    "agent_id": "AG-1",
+    "geo": "Dhaka"
+   },
+   "wave": "rush",
+   "block": 0,
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 83000,
+    "facts": {}
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-rush",
+    "seq": 4,
+    "type": "CARD_TXN",
+    "ts": "2026-12-10T22:12:00+06:00",
+    "received_at": "2026-12-10T22:12:00+06:00",
+    "customer": {
+     "id": "C-402",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-402",
+    "amount": 7000,
+    "card_id": "K-2",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "wave": "rush",
+   "block": 0,
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 23000,
+    "facts": {}
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-rush",
+    "seq": 5,
+    "type": "BILL_PAY",
+    "ts": "2026-12-10T22:13:00+06:00",
+    "received_at": "2026-12-10T22:13:00+06:00",
+    "customer": {
+     "id": "C-401",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-401",
+    "amount": 9000,
+    "biller_category": "GAS"
+   },
+   "wave": "rush",
+   "block": 0,
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 74000,
+    "facts": {}
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-rush",
+    "seq": 6,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:14:00+06:00",
+    "received_at": "2026-12-10T22:14:00+06:00",
+    "customer": {
+     "id": "C-401",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-401",
+    "amount": 8000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-4",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "rush",
+   "block": 0,
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 66000,
+    "facts": {}
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-rush",
+    "seq": 7,
+    "type": "MFS_CASHOUT",
+    "ts": "2026-12-10T22:15:00+06:00",
+    "received_at": "2026-12-10T22:15:00+06:00",
+    "customer": {
+     "id": "C-402",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-402",
+    "amount": 7000,
+    "agent_id": "AG-5",
+    "geo": "Dhaka"
+   },
+   "wave": "rush",
+   "block": 0,
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 16000,
+    "facts": {}
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-rush",
+    "seq": 8,
+    "type": "CARD_TXN",
+    "ts": "2026-12-10T22:16:00+06:00",
+    "received_at": "2026-12-10T22:16:00+06:00",
+    "customer": {
+     "id": "C-401",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-401",
+    "amount": 9000,
+    "card_id": "K-6",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "wave": "rush",
+   "block": 0,
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 57000,
+    "facts": {}
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-rush",
+    "seq": 9,
+    "type": "BILL_PAY",
+    "ts": "2026-12-10T22:17:00+06:00",
+    "received_at": "2026-12-10T22:17:00+06:00",
+    "customer": {
+     "id": "C-401",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-401",
+    "amount": 8000,
+    "biller_category": "GAS"
+   },
+   "wave": "rush",
+   "block": 0,
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 49000,
+    "facts": {}
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-rush",
+    "seq": 10,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:18:00+06:00",
+    "received_at": "2026-12-10T22:18:00+06:00",
+    "customer": {
+     "id": "C-402",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-402",
+    "amount": 7000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-8",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "rush",
+   "block": 0,
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 9000,
+    "facts": {}
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-rush",
+    "seq": 11,
+    "type": "MFS_CASHOUT",
+    "ts": "2026-12-10T22:19:00+06:00",
+    "received_at": "2026-12-10T22:19:00+06:00",
+    "customer": {
+     "id": "C-401",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-401",
+    "amount": 9000,
+    "agent_id": "AG-9",
+    "geo": "Dhaka"
+   },
+   "wave": "rush",
+   "block": 0,
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 40000,
+    "facts": {}
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-rush",
+    "seq": 12,
+    "type": "CARD_TXN",
+    "ts": "2026-12-10T22:20:00+06:00",
+    "received_at": "2026-12-10T22:20:00+06:00",
+    "customer": {
+     "id": "C-401",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-401",
+    "amount": 8000,
+    "card_id": "K-10",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "wave": "rush",
+   "block": 0,
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 32000,
+    "facts": {}
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-rush",
+    "seq": 13,
+    "type": "BILL_PAY",
+    "ts": "2026-12-10T22:21:00+06:00",
+    "received_at": "2026-12-10T22:21:00+06:00",
+    "customer": {
+     "id": "C-402",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-402",
+    "amount": 7000,
+    "biller_category": "GAS"
+   },
+   "wave": "rush",
+   "block": 0,
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 2000,
+    "facts": {}
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-rush",
+    "seq": 14,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:22:00+06:00",
+    "received_at": "2026-12-10T22:22:00+06:00",
+    "customer": {
+     "id": "C-401",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-401",
+    "amount": 9000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-12",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "rush",
+   "block": 0,
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 23000,
+    "facts": {}
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-rush",
+    "seq": 15,
+    "type": "MFS_CASHOUT",
+    "ts": "2026-12-10T22:23:00+06:00",
+    "received_at": "2026-12-10T22:23:00+06:00",
+    "customer": {
+     "id": "C-401",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-401",
+    "amount": 8000,
+    "agent_id": "AG-13",
+    "geo": "Dhaka"
+   },
+   "wave": "rush",
+   "block": 0,
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 15000,
+    "facts": {}
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-rush",
+    "seq": 16,
+    "type": "CARD_TXN",
+    "ts": "2026-12-10T22:24:00+06:00",
+    "received_at": "2026-12-10T22:24:00+06:00",
+    "customer": {
+     "id": "C-402",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-402",
+    "amount": 7000,
+    "card_id": "K-14",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "wave": "rush",
+   "block": 0,
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 2000
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-rush",
+    "seq": 17,
+    "type": "BILL_PAY",
+    "ts": "2026-12-10T22:25:00+06:00",
+    "received_at": "2026-12-10T22:25:00+06:00",
+    "customer": {
+     "id": "C-401",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-401",
+    "amount": 9000,
+    "biller_category": "GAS"
+   },
+   "wave": "rush",
+   "block": 0,
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 6000,
+    "facts": {}
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-rush",
+    "seq": 18,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:26:00+06:00",
+    "received_at": "2026-12-10T22:26:00+06:00",
+    "customer": {
+     "id": "C-401",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-401",
+    "amount": 8000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-16",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "rush",
+   "block": 0,
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 6000
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-rush",
+    "seq": 19,
+    "type": "MFS_CASHOUT",
+    "ts": "2026-12-10T22:27:00+06:00",
+    "received_at": "2026-12-10T22:27:00+06:00",
+    "customer": {
+     "id": "C-402",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-402",
+    "amount": 7000,
+    "agent_id": "AG-17",
+    "geo": "Dhaka"
+   },
+   "wave": "rush",
+   "block": 0,
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 2000
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-rush",
+    "seq": 20,
+    "type": "CARD_TXN",
+    "ts": "2026-12-10T22:28:00+06:00",
+    "received_at": "2026-12-10T22:28:00+06:00",
+    "customer": {
+     "id": "C-401",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-401",
+    "amount": 5000,
+    "card_id": "K-18",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "wave": "rush",
+   "block": 0,
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 1000,
+    "facts": {}
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-rush",
+    "seq": 21,
+    "type": "BILL_PAY",
+    "ts": "2026-12-10T22:29:00+06:00",
+    "received_at": "2026-12-10T22:29:00+06:00",
+    "customer": {
+     "id": "C-401",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-401",
+    "amount": 1000,
+    "biller_category": "GAS"
+   },
+   "wave": "rush",
+   "block": 0,
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 0,
+    "facts": {}
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-rush",
+    "seq": 22,
+    "type": "SESSION_END",
+    "ts": "2026-12-10T23:00:00+06:00",
+    "received_at": "2026-12-10T23:00:00+06:00"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,763 @@
+{
+ "night": "ledger",
+ "about": "Ledger: salary/remittance credits, approve/hold/decline, INSUFFICIENT_FUNDS, balance_after through holds, ANALYST_VERDICT FRAUD (release) and LEGIT (capture, INTERNAL credit), verdicts with no effect (non-HOLD, already resolved, future seq), INTERNAL approve credits the receiver, frozen account still receives money in. Rules read only event fields so facts are {}.",
+ "path": "main",
+ "waves": [],
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "S-ledger",
+    "seq": 1,
+    "type": "SESSION_START",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "received_at": "2026-12-10T22:00:00+06:00",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T06:00:00+06:00",
+     "hold_capacity_per_hour": 10,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-101",
+       "customer_id": "C-101",
+       "balance": 100000
+      },
+      {
+       "account_id": "A-102",
+       "customer_id": "C-102",
+       "balance": 30000
+      },
+      {
+       "account_id": "A-103",
+       "customer_id": "C-103",
+       "balance": 60000
+      }
+     ],
+     "rules": {
+      "version": "R-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-L1",
+        "priority": 10,
+        "enabled": true,
+        "text": "If the amount is more than 40000 Taka, hold it for the analysts as an account takeover, and keep checking the rest."
+       },
+       {
+        "id": "R-L2",
+        "priority": 20,
+        "enabled": true,
+        "text": "If the customer is an elderly customer and the amount is 30000 Taka or more, decline it as a social engineering scam, freeze the account, and don't check any further rules."
+       }
+      ]
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-ledger",
+    "seq": 2,
+    "type": "SALARY_CREDIT",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "customer": {
+     "id": "C-101",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-101",
+    "amount": 25000,
+    "source": "Acme Ltd"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 125000
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-ledger",
+    "seq": 3,
+    "type": "REMITTANCE_IN",
+    "ts": "2026-12-10T22:02:00+06:00",
+    "received_at": "2026-12-10T22:02:00+06:00",
+    "customer": {
+     "id": "C-102",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-102",
+    "amount": 10000,
+    "source_country": "Malaysia"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 40000
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-ledger",
+    "seq": 4,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:03:00+06:00",
+    "received_at": "2026-12-10T22:03:00+06:00",
+    "customer": {
+     "id": "C-101",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-101",
+    "amount": 15000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-900",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 110000,
+    "facts": {}
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-ledger",
+    "seq": 5,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:04:00+06:00",
+    "received_at": "2026-12-10T22:04:00+06:00",
+    "customer": {
+     "id": "C-101",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-101",
+    "amount": 50000,
+    "rail": "RTGS",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-901",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+     "R-L1"
+    ],
+    "actions": [],
+    "balance_after": 60000,
+    "facts": {}
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-ledger",
+    "seq": 6,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:05:00+06:00",
+    "received_at": "2026-12-10T22:05:00+06:00",
+    "customer": {
+     "id": "C-101",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-101",
+    "amount": 70000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-902",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 60000
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-ledger",
+    "seq": 7,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:06:00+06:00",
+    "received_at": "2026-12-10T22:06:00+06:00",
+    "customer": {
+     "id": "C-101",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-101",
+    "amount": 45000,
+    "rail": "INTERNAL",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "A-102",
+     "bank": "Byte City Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+     "R-L1"
+    ],
+    "actions": [],
+    "balance_after": 15000,
+    "facts": {}
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-ledger",
+    "seq": 8,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:07:00+06:00",
+    "received_at": "2026-12-10T22:07:00+06:00",
+    "customer": {
+     "id": "C-102",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-102",
+    "amount": 38000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-903",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 2000,
+    "facts": {}
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-ledger",
+    "seq": 9,
+    "type": "ANALYST_VERDICT",
+    "ts": "2026-12-10T22:08:00+06:00",
+    "received_at": "2026-12-10T22:08:00+06:00",
+    "ref_seq": 5,
+    "verdict": "FRAUD"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-ledger",
+    "seq": 10,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:09:00+06:00",
+    "received_at": "2026-12-10T22:09:00+06:00",
+    "customer": {
+     "id": "C-101",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-101",
+    "amount": 20000,
+    "rail": "INTERNAL",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "A-102",
+     "bank": "Byte City Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 45000,
+    "facts": {}
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-ledger",
+    "seq": 11,
+    "type": "ANALYST_VERDICT",
+    "ts": "2026-12-10T22:10:00+06:00",
+    "received_at": "2026-12-10T22:10:00+06:00",
+    "ref_seq": 7,
+    "verdict": "LEGIT"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-ledger",
+    "seq": 12,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:11:00+06:00",
+    "received_at": "2026-12-10T22:11:00+06:00",
+    "customer": {
+     "id": "C-102",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-102",
+    "amount": 30000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-904",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 37000,
+    "facts": {}
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-ledger",
+    "seq": 13,
+    "type": "ANALYST_VERDICT",
+    "ts": "2026-12-10T22:12:00+06:00",
+    "received_at": "2026-12-10T22:12:00+06:00",
+    "ref_seq": 4,
+    "verdict": "FRAUD"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-ledger",
+    "seq": 14,
+    "type": "ANALYST_VERDICT",
+    "ts": "2026-12-10T22:13:00+06:00",
+    "received_at": "2026-12-10T22:13:00+06:00",
+    "ref_seq": 5,
+    "verdict": "LEGIT"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-ledger",
+    "seq": 15,
+    "type": "ANALYST_VERDICT",
+    "ts": "2026-12-10T22:14:00+06:00",
+    "received_at": "2026-12-10T22:14:00+06:00",
+    "ref_seq": 7,
+    "verdict": "FRAUD"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-ledger",
+    "seq": 16,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:15:00+06:00",
+    "received_at": "2026-12-10T22:15:00+06:00",
+    "customer": {
+     "id": "C-101",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-101",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-905",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 44000,
+    "facts": {}
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-ledger",
+    "seq": 17,
+    "type": "ANALYST_VERDICT",
+    "ts": "2026-12-10T22:16:00+06:00",
+    "received_at": "2026-12-10T22:16:00+06:00",
+    "ref_seq": 40,
+    "verdict": "LEGIT"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-ledger",
+    "seq": 18,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:17:00+06:00",
+    "received_at": "2026-12-10T22:17:00+06:00",
+    "customer": {
+     "id": "C-103",
+     "segment": "ELDERLY",
+     "age_band": "60+",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-103",
+    "amount": 35000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-906",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "SOCIAL_ENGINEERING_SCAM"
+    ],
+    "matched_rules": [
+     "R-L2"
+    ],
+    "actions": [
+     {
+      "type": "FREEZE",
+      "account_id": "A-103"
+     }
+    ],
+    "balance_after": 60000,
+    "facts": {}
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-ledger",
+    "seq": 19,
+    "type": "SALARY_CREDIT",
+    "ts": "2026-12-10T22:18:00+06:00",
+    "received_at": "2026-12-10T22:18:00+06:00",
+    "customer": {
+     "id": "C-103",
+     "segment": "ELDERLY",
+     "age_band": "60+",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-103",
+    "amount": 5000,
+    "source": "Acme Ltd"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 65000
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-ledger",
+    "seq": 20,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:19:00+06:00",
+    "received_at": "2026-12-10T22:19:00+06:00",
+    "customer": {
+     "id": "C-103",
+     "segment": "ELDERLY",
+     "age_band": "60+",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-103",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-906",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "ACCOUNT_FROZEN"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 65000
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-ledger",
+    "seq": 21,
+    "type": "REMITTANCE_IN",
+    "ts": "2026-12-10T22:20:00+06:00",
+    "received_at": "2026-12-10T22:20:00+06:00",
+    "customer": {
+     "id": "C-103",
+     "segment": "ELDERLY",
+     "age_band": "60+",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-103",
+    "amount": 2000,
+    "source_country": "Malaysia"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 67000
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-ledger",
+    "seq": 22,
+    "type": "SESSION_END",
+    "ts": "2026-12-10T22:30:00+06:00",
+    "received_at": "2026-12-10T22:30:00+06:00"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}

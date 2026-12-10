@@ -1,0 +1,400 @@
+{
+ "night": "ambiguous",
+ "about": "ASSUMPTIONS (the spec does not say how several matched rules combine): the most severe decision wins (DECLINE > HOLD > APPROVE); reason_codes = the matched rules' reasons in evaluation order, de-duplicated, NONE dropped, [\"NONE\"] if empty; matched_rules = all matched ids in evaluation order. Failures here may be the test's assumption, not the service.",
+ "path": "main",
+ "waves": [],
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "S-amb",
+    "seq": 1,
+    "type": "SESSION_START",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "received_at": "2026-12-10T22:00:00+06:00",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T06:00:00+06:00",
+     "hold_capacity_per_hour": 10,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-901",
+       "customer_id": "C-901",
+       "balance": 1000000
+      }
+     ],
+     "rules": {
+      "version": "R-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-X1",
+        "priority": 10,
+        "enabled": true,
+        "text": "If the amount is 1000 Taka or more, hold it for the analysts as mule activity, and keep checking the rest."
+       },
+       {
+        "id": "R-X2",
+        "priority": 20,
+        "enabled": true,
+        "text": "If the amount is 2000 Taka or more, decline it as an account takeover, and keep checking the rest."
+       },
+       {
+        "id": "R-X3",
+        "priority": 30,
+        "enabled": true,
+        "text": "If the amount is 3000 Taka or more, hold it for the analysts as mule activity, and keep checking the rest."
+       },
+       {
+        "id": "R-X4",
+        "priority": 40,
+        "enabled": true,
+        "text": "If the amount is 4000 Taka or more, approve it with no fraud reason, and keep checking the rest."
+       }
+      ]
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-amb",
+    "seq": 2,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:10:00+06:00",
+    "received_at": "2026-12-10T22:10:00+06:00",
+    "customer": {
+     "id": "C-901",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-901",
+    "amount": 1500,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-X1"
+    ],
+    "actions": [],
+    "balance_after": 998500,
+    "facts": {}
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-amb",
+    "seq": 3,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:20:00+06:00",
+    "received_at": "2026-12-10T22:20:00+06:00",
+    "customer": {
+     "id": "C-901",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-901",
+    "amount": 2500,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "MULE_ACTIVITY",
+     "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+     "R-X1",
+     "R-X2"
+    ],
+    "actions": [],
+    "balance_after": 998500,
+    "facts": {}
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-amb",
+    "seq": 4,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:30:00+06:00",
+    "received_at": "2026-12-10T22:30:00+06:00",
+    "customer": {
+     "id": "C-901",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-901",
+    "amount": 3500,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "MULE_ACTIVITY",
+     "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+     "R-X1",
+     "R-X2",
+     "R-X3"
+    ],
+    "actions": [],
+    "balance_after": 998500,
+    "facts": {}
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-amb",
+    "seq": 5,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:40:00+06:00",
+    "received_at": "2026-12-10T22:40:00+06:00",
+    "customer": {
+     "id": "C-901",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-901",
+    "amount": 4500,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "MULE_ACTIVITY",
+     "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+     "R-X1",
+     "R-X2",
+     "R-X3",
+     "R-X4"
+    ],
+    "actions": [],
+    "balance_after": 998500,
+    "facts": {}
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-amb",
+    "seq": 6,
+    "type": "RULES_UPDATE",
+    "ts": "2026-12-10T22:50:00+06:00",
+    "received_at": "2026-12-10T22:50:00+06:00",
+    "rules": {
+     "version": "R-2",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": [
+      {
+       "id": "R-X5",
+       "priority": 10,
+       "enabled": true,
+       "text": "If the amount is 100 Taka or more, approve it with no fraud reason, and keep checking the rest."
+      },
+      {
+       "id": "R-X6",
+       "priority": 20,
+       "enabled": true,
+       "text": "If the amount is 500 Taka or more, hold it for the analysts as mule activity, and keep checking the rest."
+      }
+     ]
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-amb",
+    "seq": 7,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:00:00+06:00",
+    "received_at": "2026-12-10T23:00:00+06:00",
+    "customer": {
+     "id": "C-901",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-901",
+    "amount": 150,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [
+     "R-X5"
+    ],
+    "actions": [],
+    "balance_after": 998350,
+    "facts": {}
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-amb",
+    "seq": 8,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:10:00+06:00",
+    "received_at": "2026-12-10T23:10:00+06:00",
+    "customer": {
+     "id": "C-901",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-901",
+    "amount": 600,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-X5",
+     "R-X6"
+    ],
+    "actions": [],
+    "balance_after": 997750,
+    "facts": {}
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-amb",
+    "seq": 9,
+    "type": "SESSION_END",
+    "ts": "2026-12-10T23:20:00+06:00",
+    "received_at": "2026-12-10T23:20:00+06:00"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}

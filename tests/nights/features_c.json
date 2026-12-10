@@ -1,0 +1,924 @@
+{
+ "night": "features_c",
+ "about": "Counterparty built-ins (confirmed_fraud after a FRAUD verdict on an earlier transfer, applies to another customer's transfer to the same payee; mins_since_beneficiary_add in full minutes, missing for a payee never added or added by someone else) and a RULES_UPDATE whose new rules read history from before the update (login fails with a boundary at exactly 30 min, SIM swap, device change, password reset, logins/devices, memos, customer transfer sum). Includes latest-event-has-no-memo -> missing, features with a missing key (MFS cash-out has no device_id), only transfers vs transfers+cash-outs for last_memo/last_out_memo. After the update the live facts are the 14 keywords of R-2 (confirmed_fraud + 13 features).",
+ "path": "main",
+ "waves": [],
+ "deliveries": [
+  {
+   "event": {
+    "session_id": "S-fc",
+    "seq": 1,
+    "type": "SESSION_START",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "received_at": "2026-12-10T22:00:00+06:00",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T06:00:00+06:00",
+     "hold_capacity_per_hour": 10,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-801",
+       "customer_id": "C-801",
+       "balance": 5000000
+      },
+      {
+       "account_id": "A-802",
+       "customer_id": "C-802",
+       "balance": 5000000
+      }
+     ],
+     "rules": {
+      "version": "R-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-C1",
+        "priority": 10,
+        "enabled": true,
+        "text": "If the analysts have confirmed this payee as a fraudster, decline it as mule activity, and don't check any further rules."
+       },
+       {
+        "id": "R-C2",
+        "priority": 20,
+        "enabled": true,
+        "text": "If this customer added this payee as a beneficiary 5 minutes ago or less, hold it for the analysts as an account takeover, and keep checking the rest."
+       }
+      ]
+     }
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-fc",
+    "seq": 2,
+    "type": "LOGIN",
+    "ts": "2026-12-10T22:02:00+06:00",
+    "received_at": "2026-12-10T22:02:00+06:00",
+    "customer": {
+     "id": "C-801",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 100000,
+     "home_geo": "Dhaka"
+    },
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "success": false
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-fc",
+    "seq": 3,
+    "type": "LOGIN",
+    "ts": "2026-12-10T22:05:00+06:00",
+    "received_at": "2026-12-10T22:05:00+06:00",
+    "customer": {
+     "id": "C-801",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 100000,
+     "home_geo": "Dhaka"
+    },
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "success": false
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-fc",
+    "seq": 4,
+    "type": "LOGIN",
+    "ts": "2026-12-10T22:07:00+06:00",
+    "received_at": "2026-12-10T22:07:00+06:00",
+    "customer": {
+     "id": "C-801",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 100000,
+     "home_geo": "Dhaka"
+    },
+    "device_id": "D-2",
+    "geo": "Dhaka",
+    "success": true
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-fc",
+    "seq": 5,
+    "type": "SIM_SWAP",
+    "ts": "2026-12-10T22:08:00+06:00",
+    "received_at": "2026-12-10T22:08:00+06:00",
+    "customer": {
+     "id": "C-801",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 100000,
+     "home_geo": "Dhaka"
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-fc",
+    "seq": 6,
+    "type": "BENEFICIARY_ADD",
+    "ts": "2026-12-10T22:10:00+06:00",
+    "received_at": "2026-12-10T22:10:00+06:00",
+    "customer": {
+     "id": "C-801",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 100000,
+     "home_geo": "Dhaka"
+    },
+    "beneficiary": {
+     "account_id": "X-50",
+     "bank": "Eastern Bank",
+     "name": "Nila"
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-fc",
+    "seq": 7,
+    "type": "DEVICE_CHANGE",
+    "ts": "2026-12-10T22:11:00+06:00",
+    "received_at": "2026-12-10T22:11:00+06:00",
+    "customer": {
+     "id": "C-801",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 100000,
+     "home_geo": "Dhaka"
+    },
+    "old_device_id": "D-1",
+    "new_device_id": "D-3"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-fc",
+    "seq": 8,
+    "type": "PASSWORD_RESET",
+    "ts": "2026-12-10T22:12:30+06:00",
+    "received_at": "2026-12-10T22:12:30+06:00",
+    "customer": {
+     "id": "C-801",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 100000,
+     "home_geo": "Dhaka"
+    },
+    "device_id": "D-3",
+    "method": "CALL_CENTER"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-fc",
+    "seq": 9,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:14:30+06:00",
+    "received_at": "2026-12-10T22:14:30+06:00",
+    "customer": {
+     "id": "C-801",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 100000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-801",
+    "amount": 2000,
+    "rail": "NPSB",
+    "device_id": "D-2",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-50",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    },
+    "memo": "rent"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+     "R-C2"
+    ],
+    "actions": [],
+    "balance_after": 4998000,
+    "facts": {
+     "counterparty.confirmed_fraud": false,
+     "counterparty.mins_since_beneficiary_add": 4
+    }
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-fc",
+    "seq": 10,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:20:00+06:00",
+    "received_at": "2026-12-10T22:20:00+06:00",
+    "customer": {
+     "id": "C-801",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 100000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-801",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-2",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-50",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 4997000,
+    "facts": {
+     "counterparty.confirmed_fraud": false,
+     "counterparty.mins_since_beneficiary_add": 10
+    }
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-fc",
+    "seq": 11,
+    "type": "ANALYST_VERDICT",
+    "ts": "2026-12-10T22:21:00+06:00",
+    "received_at": "2026-12-10T22:21:00+06:00",
+    "ref_seq": 9,
+    "verdict": "FRAUD"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-fc",
+    "seq": 12,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:22:00+06:00",
+    "received_at": "2026-12-10T22:22:00+06:00",
+    "customer": {
+     "id": "C-801",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 100000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-801",
+    "amount": 500,
+    "rail": "NPSB",
+    "device_id": "D-2",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-50",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-C1"
+    ],
+    "actions": [],
+    "balance_after": 4999000,
+    "facts": {
+     "counterparty.confirmed_fraud": true,
+     "counterparty.mins_since_beneficiary_add": 12
+    }
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-fc",
+    "seq": 13,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:23:00+06:00",
+    "received_at": "2026-12-10T22:23:00+06:00",
+    "customer": {
+     "id": "C-802",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 100000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-802",
+    "amount": 700,
+    "rail": "NPSB",
+    "device_id": "D-7",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-50",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-C1"
+    ],
+    "actions": [],
+    "balance_after": 5000000,
+    "facts": {
+     "counterparty.confirmed_fraud": true,
+     "counterparty.mins_since_beneficiary_add": null
+    }
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-fc",
+    "seq": 14,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:25:00+06:00",
+    "received_at": "2026-12-10T22:25:00+06:00",
+    "customer": {
+     "id": "C-801",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 100000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-801",
+    "amount": 300,
+    "rail": "NPSB",
+    "device_id": "D-2",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-51",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    },
+    "memo": "ok2"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 4998700,
+    "facts": {
+     "counterparty.confirmed_fraud": false,
+     "counterparty.mins_since_beneficiary_add": null
+    }
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-fc",
+    "seq": 15,
+    "type": "RULES_UPDATE",
+    "ts": "2026-12-10T22:30:00+06:00",
+    "received_at": "2026-12-10T22:30:00+06:00",
+    "rules": {
+     "version": "R-2",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": [
+      {
+       "id": "R-D0",
+       "priority": 5,
+       "enabled": true,
+       "text": "Decline it as mule activity and don't check any further rules when the analysts have confirmed this payee as a fraudster."
+      },
+      {
+       "id": "R-D1",
+       "priority": 10,
+       "enabled": true,
+       "text": "Hold it for the analysts as an account takeover, and keep checking the rest, when both of these are true: the customer's latest SIM swap was 30 minutes ago or less, and the customer has failed to log in 2 or more times in the 30 minutes before this event."
+      },
+      {
+       "id": "R-D2",
+       "priority": 20,
+       "enabled": true,
+       "text": "If the customer logged in from 4 or more different devices in the 60 minutes before this event, hold it for the analysts as mule activity, and keep checking the rest."
+      },
+      {
+       "id": "R-D3",
+       "priority": 30,
+       "enabled": true,
+       "text": "If the number of whole minutes since the customer's latest password reset is equal to 35, and the method of that password reset is equal to \"CALL_CENTER\", hold it for the analysts as an account takeover and keep checking the rest."
+      },
+      {
+       "id": "R-D4",
+       "priority": 40,
+       "enabled": true,
+       "text": "Hold it for the analysts as a dormant reactivation, and keep checking the rest, when both of these are true: the new device of the customer's latest device change is equal to \"D-3\", and the number of whole minutes since that device change is equal to 30."
+      },
+      {
+       "id": "R-D5",
+       "priority": 50,
+       "enabled": true,
+       "text": "If the memo of the latest earlier transfer from this account is equal to \"gift\", hold it for the analysts as a social engineering scam, and keep checking the rest."
+      },
+      {
+       "id": "R-D6",
+       "priority": 60,
+       "enabled": true,
+       "text": "If the memo of the latest earlier transfer or MFS cash-out from this account is equal to \"never\", decline it as an account takeover and don't check any further rules."
+      },
+      {
+       "id": "R-D7",
+       "priority": 70,
+       "enabled": true,
+       "text": "Decline it as an account takeover and don't check any further rules when both of these are true: the customer's latest successful login was 200 minutes ago or more, and the customer's latest failed login was 1 minute ago or less."
+      },
+      {
+       "id": "R-D8",
+       "priority": 80,
+       "enabled": true,
+       "text": "If the total amount of the customer's transfers or logins (events without an amount are skipped) in the 60 minutes before this event is more than 9000 Taka, decline it as mule activity, and keep checking the rest."
+      },
+      {
+       "id": "R-D9",
+       "priority": 90,
+       "enabled": true,
+       "text": "If the device used has had 3 or more failed logins in the 30 minutes before this event, decline it as an account takeover and keep checking the rest."
+      }
+     ]
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-fc",
+    "seq": 16,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:32:00+06:00",
+    "received_at": "2026-12-10T22:32:00+06:00",
+    "customer": {
+     "id": "C-801",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 100000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-801",
+    "amount": 4000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-52",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    },
+    "memo": "gift"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+     "R-D1"
+    ],
+    "actions": [],
+    "balance_after": 4994700,
+    "facts": {
+     "counterparty.confirmed_fraud": false,
+     "f.mins_since_sim_swap": 24,
+     "f.failed_logins_30m": 2,
+     "f.devices_60m": 2,
+     "f.mins_since_reset": 19,
+     "f.last_reset_method": "CALL_CENTER",
+     "f.new_device": "D-3",
+     "f.mins_since_device_change": 21,
+     "f.last_memo": "ok2",
+     "f.last_out_memo": "ok2",
+     "f.mins_since_login": 25,
+     "f.mins_since_fail": 27,
+     "f.cust_amt_60m": 3800,
+     "f.dev_fail_30m": 2
+    }
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-fc",
+    "seq": 17,
+    "type": "LOGIN",
+    "ts": "2026-12-10T22:35:00+06:00",
+    "received_at": "2026-12-10T22:35:00+06:00",
+    "customer": {
+     "id": "C-801",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 100000,
+     "home_geo": "Dhaka"
+    },
+    "device_id": "D-5",
+    "geo": "Dhaka",
+    "success": true
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-fc",
+    "seq": 18,
+    "type": "MFS_CASHOUT",
+    "ts": "2026-12-10T22:40:00+06:00",
+    "received_at": "2026-12-10T22:40:00+06:00",
+    "customer": {
+     "id": "C-801",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 100000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-801",
+    "amount": 1500,
+    "agent_id": "AG-1",
+    "geo": "Dhaka"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "SOCIAL_ENGINEERING_SCAM"
+    ],
+    "matched_rules": [
+     "R-D5"
+    ],
+    "actions": [],
+    "balance_after": 4993200,
+    "facts": {
+     "counterparty.confirmed_fraud": null,
+     "f.mins_since_sim_swap": 32,
+     "f.failed_logins_30m": 0,
+     "f.devices_60m": 3,
+     "f.mins_since_reset": 27,
+     "f.last_reset_method": "CALL_CENTER",
+     "f.new_device": "D-3",
+     "f.mins_since_device_change": 29,
+     "f.last_memo": "gift",
+     "f.last_out_memo": "gift",
+     "f.mins_since_login": 5,
+     "f.mins_since_fail": 35,
+     "f.cust_amt_60m": 7800,
+     "f.dev_fail_30m": null
+    }
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-fc",
+    "seq": 19,
+    "type": "DEVICE_CHANGE",
+    "ts": "2026-12-10T22:43:00+06:00",
+    "received_at": "2026-12-10T22:43:00+06:00",
+    "customer": {
+     "id": "C-801",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 100000,
+     "home_geo": "Dhaka"
+    },
+    "old_device_id": "D-3",
+    "new_device_id": "D-4"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-fc",
+    "seq": 20,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:45:00+06:00",
+    "received_at": "2026-12-10T22:45:00+06:00",
+    "customer": {
+     "id": "C-801",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 100000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-801",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-4",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-52",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "SOCIAL_ENGINEERING_SCAM"
+    ],
+    "matched_rules": [
+     "R-D5"
+    ],
+    "actions": [],
+    "balance_after": 4992200,
+    "facts": {
+     "counterparty.confirmed_fraud": false,
+     "f.mins_since_sim_swap": 37,
+     "f.failed_logins_30m": 0,
+     "f.devices_60m": 3,
+     "f.mins_since_reset": 32,
+     "f.last_reset_method": "CALL_CENTER",
+     "f.new_device": "D-4",
+     "f.mins_since_device_change": 2,
+     "f.last_memo": "gift",
+     "f.last_out_memo": null,
+     "f.mins_since_login": 10,
+     "f.mins_since_fail": 40,
+     "f.cust_amt_60m": 7800,
+     "f.dev_fail_30m": 0
+    }
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-fc",
+    "seq": 21,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:48:00+06:00",
+    "received_at": "2026-12-10T22:48:00+06:00",
+    "customer": {
+     "id": "C-801",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 100000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-801",
+    "amount": 2500,
+    "rail": "NPSB",
+    "device_id": "D-3",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-53",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    },
+    "memo": "ok"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+     "R-D3"
+    ],
+    "actions": [],
+    "balance_after": 4989700,
+    "facts": {
+     "counterparty.confirmed_fraud": false,
+     "f.mins_since_sim_swap": 40,
+     "f.failed_logins_30m": 0,
+     "f.devices_60m": 3,
+     "f.mins_since_reset": 35,
+     "f.last_reset_method": "CALL_CENTER",
+     "f.new_device": "D-4",
+     "f.mins_since_device_change": 5,
+     "f.last_memo": null,
+     "f.last_out_memo": null,
+     "f.mins_since_login": 13,
+     "f.mins_since_fail": 43,
+     "f.cust_amt_60m": 8800,
+     "f.dev_fail_30m": 0
+    }
+   }
+  },
+  {
+   "event": {
+    "session_id": "S-fc",
+    "seq": 22,
+    "type": "SESSION_END",
+    "ts": "2026-12-10T22:50:00+06:00",
+    "received_at": "2026-12-10T22:50:00+06:00"
+   },
+   "wave": "seq",
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}
