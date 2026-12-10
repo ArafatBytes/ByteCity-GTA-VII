@@ -21,7 +21,7 @@ machine of its own or local runs. Do not use them on this VPS: their Caddy would
 There is no automatic deploy. To put the committed `HEAD` live, from the repo root (Git Bash):
 
 ```bash
-python -m pytest -q tests/test_facts.py tests/test_session.py   # optional, 47 unit tests
+python -m pytest -q tests/test_facts.py tests/test_session.py   # optional, 49 unit tests
 git archive --format=tar.gz HEAD Dockerfile .dockerignore requirements.txt app \
   | ssh -i ~/.ssh/bytecity_deploy -o IdentitiesOnly=yes root@bytecitygtavii.duckdns.org "deploy $(git rev-parse HEAD)"
 ```
