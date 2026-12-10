@@ -7,9 +7,9 @@ until finalists are announced (14 Dec 22:00).
 
 ## Current state
 
-- **Phase:** steps 0–4 and 6 done, README done; step 5 (deploy) waits for VPS details.
-- **Last update:** 10 Dec 2026, 19:03 BST.
-- **Next action:** deploy once VPS details arrive; then replay all nights against the public URL.
+- **Phase:** steps 0–6 done; live at https://bytecitygtavii.duckdns.org. Left: submission form, repo public at 22:00.
+- **Last update:** 10 Dec 2026, 19:31 BST.
+- **Next action:** submit the form before 22:00 (base URL, repo, video); make the repo public 22:00–22:05; then touch nothing.
 
 ## Steps
 
@@ -23,7 +23,7 @@ until finalists are announced (14 Dec 22:00).
 | 2 | Integration, Night 0 parity | done | Night 0 40/40; all nights green |
 | 3 | Parser accuracy (replaces model bake-off) | done | dev 217/217; blind held-out 67/68 and 104/104 |
 | 4 | Docker + Caddy, one-command start | done | `docker compose up -d --build`; HTTP, HTTPS, replay and restart verified locally |
-| 5 | Deploy to Contabo, remote verification | waiting | needs VPS IP, SSH user, key |
+| 5 | Deploy to Contabo, remote verification | done | deployed by warfather0991 behind the host Caddy (`deploy/`); all nights pass against the public URL |
 | 6 | Hardening and independent spec review | done | review: no confirmed deviation; load and restart checks pass |
 | 7 | README, final push, submission | README done | setup, stack, AI models, coding assistants; submission form still to do |
 | 8 | Repo public at 22:00–22:05 | not started | |
@@ -34,8 +34,8 @@ until finalists are announced (14 Dec 22:00).
 |---|---|
 | Git author | commits use the repo's existing identity (Farhan Ishraq); say if that should change |
 | OpenRouter free keys (optional; fallback only) | waiting; service runs parser-only without them |
-| Contabo VPS IP, SSH user, key | waiting |
-| Domain or subdomain for HTTPS (else `<ip>.sslip.io`) | waiting |
+| Contabo VPS | done: deployed by warfather0991 (`deploy/README.md`) |
+| Domain | done: `bytecitygtavii.duckdns.org` |
 | Organisers' answer on combining several matched rules (plan §7.1) | not yet asked |
 
 ## Decisions made
@@ -71,10 +71,12 @@ until finalists are announced (14 Dec 22:00).
 | 18:57 | Independent spec review (Sonnet agent: validation mutation sweep, ledger flows, sequencer fuzz, journal replay, facts edges) | no confirmed deviation; only change: non-string `type` now `UNKNOWN_TYPE` (PS §9 wording). Kept as is, spec silent: reason-code combining (§7.1), shared gap deadline, any `±HH:MM` offset accepted, events after `SESSION_END` processed |
 | 18:59 | Unit tests + full replay in rebuilt container | 47 passed; 0 mismatches |
 | 19:03 | Repo housekeeping | `Available_AI_API-2.md` removed from the repo (kept locally, git-ignored; it holds no keys and remains in the history of commit `80d8769`). Plan brought in line with the code: file layout, module contracts, validation codes, latency bound, journal contents, §7.1 note |
+| 19:31 | Public URL: `/health` ×10; full replay of all 12 night files, parallel | all 200 (TLS ≈ 0.4 s from Dhaka); 0 mismatches; one earlier TLS handshake timeout from this machine, not repeated |
 
 ## Deployment
 
-- Base URL: not deployed.
-- Deployed commit: none.
+- Base URL: **https://bytecitygtavii.duckdns.org** (Contabo VPS, host Caddy → `127.0.0.1:8020`).
+- Deploy: by hand with `deploy/deploy.sh` (see `deploy/README.md`); builds `HEAD`'s `app/`, health-checks, rolls back on failure.
+- Deployed code: includes `436d2ca` (checked live: non-string `type` → `UNKNOWN_TYPE`). Later commits change docs and `deploy/` only.
 - LLM fallback: free models `nvidia/nemotron-3-ultra-550b-a55b:free`, `google/gemma-4-31b-it:free`,
   `meta/muse-ember-1.1:free`; inactive until keys are set.
