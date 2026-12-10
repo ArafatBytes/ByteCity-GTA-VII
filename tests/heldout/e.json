@@ -1,0 +1,159 @@
+[
+ {
+  "id": "e01",
+  "text": "If the amount is 20000 Taka or more, decline it as mule activity and the account gets frozen, and don't check any further rules.",
+  "expected": {
+   "when": {
+    "fact": "event.amount",
+    "op": "gte",
+    "value": 20000
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "MULE_ACTIVITY",
+    "freeze": true
+   },
+   "stop": true
+  }
+ },
+ {
+  "id": "e02",
+  "text": "If the amount is 20000 Taka or more, decline it as mule activity, freezing the account, and don't check any further rules.",
+  "expected": {
+   "when": {
+    "fact": "event.amount",
+    "op": "gte",
+    "value": 20000
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "MULE_ACTIVITY",
+    "freeze": true
+   },
+   "stop": true
+  }
+ },
+ {
+  "id": "e03",
+  "text": "If the amount is 20000 Taka or more, hold it for analyst review as an account takeover and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "event.amount",
+    "op": "gte",
+    "value": 20000
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "ACCOUNT_TAKEOVER",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "e04",
+  "text": "If the amount is 20000 Taka or more, hold it for review by the analysts as an account takeover and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "event.amount",
+    "op": "gte",
+    "value": 20000
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "ACCOUNT_TAKEOVER",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "e05",
+  "text": "If the amount is 20000 Taka or more, decline it as mule activity, and after that don't check any more rules.",
+  "expected": {
+   "when": {
+    "fact": "event.amount",
+    "op": "gte",
+    "value": 20000
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": true
+  }
+ },
+ {
+  "id": "e06",
+  "text": "If the amount is 20000 Taka or more, decline it as mule activity and do not check any further rules after this one.",
+  "expected": {
+   "when": {
+    "fact": "event.amount",
+    "op": "gte",
+    "value": 20000
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": true
+  }
+ },
+ {
+  "id": "e07",
+  "text": "If the amount is 20000 Taka or more, the transaction should be declined as mule activity, and no further rules should be checked.",
+  "expected": {
+   "when": {
+    "fact": "event.amount",
+    "op": "gte",
+    "value": 20000
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": true
+  }
+ },
+ {
+  "id": "e08",
+  "text": "If it is not the case that the customer's risk score of declined payments is 1 or more, hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "not": {
+     "fact": "UNDEFINED",
+     "op": "gte",
+     "value": 1
+    }
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "e09",
+  "text": "Decline it as card testing and keep checking the rest when it is not the case that the customer's approval score is 5 or more.",
+  "expected": {
+   "when": {
+    "not": {
+     "fact": "UNDEFINED",
+     "op": "gte",
+     "value": 5
+    }
+   },
+   "then": {
+    "decision": "DECLINE",
+    "reason": "CARD_TESTING",
+    "freeze": false
+   },
+   "stop": false
+  }
+ }
+]

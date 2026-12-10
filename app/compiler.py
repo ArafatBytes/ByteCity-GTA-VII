@@ -68,40 +68,57 @@ NOT_DEC_HOLD = re.compile(r"(?:things|conditions|checks|all|both|these|those|fol
 STOP_RE = re.compile(r"(?:don't|do not|dont|never|not)\s+(?:check|evaluate|look at|consider)\s+any\s+(?:further|more|other|later)\s+rules|no\s+(?:further|more|other|later)\s+rules")
 CONT_RE = re.compile(r"keep\s+(?:on\s+)?checking|continue\s+(?:checking|with)|check\s+the\s+rest")
 
+# "... rules after this one" / "after that" / "once it matches" -- never "when it is ..." (that starts a condition)
+_AFTER = (r"(?:\s+after\s+(?:this|that)(?:\s+(?:one|rule))?(?!\s+(?:is|was|are|has|had|matches|happens)\b)"
+          r"|\s+(?:once|when|after)\s+(?:this|that|it)(?:\s+(?:one|rule))?\s+(?:matches|has\s+matched|matched|fires|applies)\b)?")
+_THEN = r"(?:then\s+|after\s+(?:that|this)(?:\s+one)?\s*,?\s*)?"
+# "for the analysts", "for analyst review", "for the analysts to review", "for review by the analysts"
+_FOR_ANALYSTS = (r"(?:\s+(?:for|to|by)\s+(?:the\s+)?analysts?(?:'s?)?(?:\s+(?:to\s+)?review)?"
+                 r"|\s+for\s+(?:an?\s+)?(?:analysts?(?:'s?)?\s+)?review(?:\s+by\s+(?:the\s+)?analysts?)?)?")
+FROZEN_RE = r"(?:the|their|this|its)\s+account\s+(?:gets|get|is|will\s+be|should\s+be|must\s+be|has\s+to\s+be)\s+frozen\b"
 OUTCOME_STRIP = [
     r"\b(?:once|when|if|after|as soon as)\s+(?:that|this|it|this rule|the rule|that rule)\s+(?:matches|has matched|matched|fires|applies)\b\s*,?",
-    r",?\s*(?:\band\s+)?(?:then\s+)?(?:don't|do not|dont|never)\s+(?:check|evaluate|look at|consider)\s+any\s+(?:further|more|other|later)\s+rules\b",
+    rf",?\s*(?:\band\s+)?{_THEN}(?:don't|do not|dont|never)\s+(?:check|evaluate|look at|consider)\s+any\s+(?:further|more|other|later)\s+rules\b{_AFTER}",
     # passive form: "and no further rules should be checked", "no more rules are evaluated"
-    r",?\s*(?:\band\s+)?(?:then\s+)?no\s+(?:further|more|other|later)\s+rules\b(?:\s+(?:should|must|will|are|is|need\s+to|get|gets)(?:\s+be)?(?:\s+(?:checked|evaluated|looked\s+at|considered))?)?",
-    r",?\s*(?:\band\s+)?(?:then\s+)?(?:keep\s+(?:on\s+)?checking|continue\s+checking|check)\s+the\s+rest(?:\s+of\s+the\s+rules)?\b",
+    rf",?\s*(?:\band\s+)?{_THEN}no\s+(?:further|more|other|later)\s+rules\b(?:\s+(?:should|must|will|are|is|need\s+to|get|gets)(?:\s+be)?(?:\s+(?:checked|evaluated|looked\s+at|considered))?)?{_AFTER}",
+    rf",?\s*(?:\band\s+)?{_THEN}(?:keep\s+(?:on\s+)?checking|continue\s+checking|check)\s+the\s+rest(?:\s+of\s+the\s+rules)?\b",
     r",?\s*(?:\band\s+)?(?:also\s+)?freez\w*\s+(?:the|their|this|its|that)\s+account\b",
+    rf",?\s*(?:\band\s+)?{FROZEN_RE}",
     r",?\s*(?:\bas\s+(?:an?\s+)?|\bfor\s+(?:an?\s+)?)?\b(?:account takeover|mule activity|social engineering scam|card testing|dormant reactivation)\b",
     r",?\s*(?:\bwith\s+)?\bno\s+fraud\s+reason\b",
-    r"\b(?:it|this(?: one)?|the (?:payment|transaction|transfer|event))\s+(?:is|should be|must be|will be|gets|get|has to be)\s+(?:approved|held|declined)\b(?:\s+(?:for|by)\s+(?:the\s+)?analysts?)?",
-    r"\bput\s+(?:it|this)\s+on\s+hold\b(?:\s+for\s+(?:the\s+)?analysts?)?",
-    r"\b(?:(?:then|we|you|should|must|will|to)\s+)*(?:approve|hold|decline)\b(?:\s+(?:it|this(?:\s+(?:one|event|payment|transaction|transfer))?|the\s+(?:payment|transaction|transfer|event)))?(?:\s+(?:for|to)\s+(?:the\s+)?analysts?(?:\s+to\s+review)?)?",
+    rf"\b(?:it|this(?: one)?|the (?:payment|transaction|transfer|event))\s+(?:is|should be|must be|will be|gets|get|has to be)\s+(?:approved|held|declined)\b{_FOR_ANALYSTS}",
+    rf"\bput\s+(?:it|this)\s+on\s+hold\b{_FOR_ANALYSTS}",
+    rf"\b(?:(?:then|we|you|should|must|will|to)\s+)*(?:approve|hold|decline)\b(?:\s+(?:it|this(?:\s+(?:one|event|payment|transaction|transfer))?|the\s+(?:payment|transaction|transfer|event)))?{_FOR_ANALYSTS}",
 ]
 
 
 def _outcome(t: str, problems: list):
-    decs = set()
+    hits = []  # (position, decision)
     for m in DEC_RE.finditer(t):
         w = m.group(1)
         if w.startswith("hold") or w == "held":
             ctx = t[max(0, m.start() - 30): m.end() + 12]
             if NOT_DEC_HOLD.search(ctx) and not re.search(r"\bhold (?:it|this)\b", ctx):
                 continue
-            decs.add("HOLD")
+            hits.append((m.start(), "HOLD"))
         else:
-            decs.add("APPROVE" if w.startswith("approv") else "DECLINE")
-    if len(decs) != 1:
-        problems.append(f"decision words found: {sorted(decs)}")
-    decision = sorted(decs)[0] if decs else "APPROVE"
+            hits.append((m.start(), "APPROVE" if w.startswith("approv") else "DECLINE"))
+    decs = {d for _, d in hits}
     reasons = [code for phrase, code in REASONS if phrase in t]
     if len(reasons) != 1:
         problems.append(f"reason phrases found: {reasons}")
     reason = reasons[0] if reasons else "NONE"
-    freeze = bool(re.search(r"\bfreez", t))
+    if len(decs) == 1:
+        decision = next(iter(decs))
+    elif len(decs) > 1 and len(reasons) == 1:
+        # A decision word can also sit inside the condition ("declined payments", an undefined fact).
+        # The outcome is said once, with its reason, so take the decision word nearest the reason phrase.
+        rpos = t.find(next(p for p, c in REASONS if c == reason))
+        decision = min(hits, key=lambda h: abs(h[0] - rpos))[1]
+    else:
+        problems.append(f"decision words found: {sorted(decs)}")
+        decision = sorted(decs)[0] if decs else "APPROVE"
+    freeze = bool(re.search(r"\bfreez", t) or re.search(FROZEN_RE, t))
     stop = bool(STOP_RE.search(t))
     if not stop and not CONT_RE.search(t):
         problems.append("no stop / keep-checking phrase")
