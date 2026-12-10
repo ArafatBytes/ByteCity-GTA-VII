@@ -300,11 +300,13 @@ its own.
 
 ### Models used by the service
 
-None when making decisions. Every APPROVE, HOLD and DECLINE comes from compiled rules and plain arithmetic, so
-the same night always gets the same answers.
+**None. The deployed service does not use any AI API.** No model is called at any point: the English rules are
+compiled by our own deterministic parser, and every APPROVE, HOLD and DECLINE comes from those compiled rules and
+plain arithmetic, so the same night always gets the same answers.
 
-The only place a model can be used is the optional fallback for rule sentences the parser flags as unsure. It
-needs `OPENROUTER_API_KEYS` and asks free models on OpenRouter:
+The repository still contains an optional fallback ([`app/llm.py`](app/llm.py)) for rule sentences the parser
+flags as unsure. It is off: it only runs when `OPENROUTER_API_KEYS` is set, and no key is set on the live
+deployment. If it were switched on, it would ask free models on OpenRouter:
 
 - `nvidia/nemotron-3-ultra-550b-a55b:free`
 - `google/gemma-4-31b-it:free`
