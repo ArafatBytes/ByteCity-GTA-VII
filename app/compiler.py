@@ -65,12 +65,14 @@ REASONS = [("account takeover", "ACCOUNT_TAKEOVER"), ("mule activity", "MULE_ACT
            ("dormant reactivation", "DORMANT_REACTIVATION"), ("no fraud reason", "NONE")]
 DEC_RE = re.compile(r"\b(approv\w*|hold|holds|held|holding|declin\w*)\b")
 NOT_DEC_HOLD = re.compile(r"(?:things|conditions|checks|all|both|these|those|following|which)\s+(?:all\s+)?hold\b|\bhold\s*(?::|true|together|at once)|\bholds\b")
-STOP_RE = re.compile(r"(?:don't|do not|dont|never|not)\s+(?:check|evaluate|look at|consider)\s+any\s+(?:further|more|other|later)\s+rules|no further rules")
+STOP_RE = re.compile(r"(?:don't|do not|dont|never|not)\s+(?:check|evaluate|look at|consider)\s+any\s+(?:further|more|other|later)\s+rules|no\s+(?:further|more|other|later)\s+rules")
 CONT_RE = re.compile(r"keep\s+(?:on\s+)?checking|continue\s+(?:checking|with)|check\s+the\s+rest")
 
 OUTCOME_STRIP = [
     r"\b(?:once|when|if|after|as soon as)\s+(?:that|this|it|this rule|the rule|that rule)\s+(?:matches|has matched|matched|fires|applies)\b\s*,?",
     r",?\s*(?:\band\s+)?(?:then\s+)?(?:don't|do not|dont|never)\s+(?:check|evaluate|look at|consider)\s+any\s+(?:further|more|other|later)\s+rules\b",
+    # passive form: "and no further rules should be checked", "no more rules are evaluated"
+    r",?\s*(?:\band\s+)?(?:then\s+)?no\s+(?:further|more|other|later)\s+rules\b(?:\s+(?:should|must|will|are|is|need\s+to|get|gets)(?:\s+be)?(?:\s+(?:checked|evaluated|looked\s+at|considered))?)?",
     r",?\s*(?:\band\s+)?(?:then\s+)?(?:keep\s+(?:on\s+)?checking|continue\s+checking|check)\s+the\s+rest(?:\s+of\s+the\s+rules)?\b",
     r",?\s*(?:\band\s+)?(?:also\s+)?freez\w*\s+(?:the|their|this|its|that)\s+account\b",
     r",?\s*(?:\bas\s+(?:an?\s+)?|\bfor\s+(?:an?\s+)?)?\b(?:account takeover|mule activity|social engineering scam|card testing|dormant reactivation)\b",
@@ -127,7 +129,7 @@ def _mask_lists(t: str, m: Masks) -> str:
     def take(match, op):
         rest = t[match.end():]
         items, pos = [], 0
-        item_re = re.compile(r"\s*(?:(?:,\s*)?(?:or|and)\s+|,\s*)?((?:the\s+(?:number|string)\s+)?(?:«q\d+»|-?\d+\b)|aged?\s+(?:of\s+)?\d+\s*(?:ORMORE|\+|(?:-|to)\s*\d+)|true\b|false\b|null\b|(?:an?\s+)?[a-z][a-z-]*(?:\s+[a-z][a-z-]*){0,2})")
+        item_re = re.compile(r"\s*(?:(?:,\s*)?(?:or|and)\s+|,\s*)?((?:18-25|26-35|36-45|46-59)(?!\d)|60\s*\+|(?:the\s+(?:number|string)\s+)?(?:«q\d+»|-?\d+\b)|aged?\s+(?:of\s+)?\d+\s*(?:ORMORE|\+|(?:-|to)\s*\d+)|true\b|false\b|null\b|(?:an?\s+)?[a-z][a-z-]*(?:\s+[a-z][a-z-]*){0,2})")
         while True:
             mm = item_re.match(rest, pos)
             if not mm:
@@ -410,13 +412,14 @@ def _unmask_p(s: str, m: Masks) -> str:
 def _atom(a: str, m: Masks, problems: list):
     a = re.sub(r"^(?:that|whether|if)\s+", "", a.strip())
     # age band said in words
+    listed_or_neq = re.search(r"OP(?:NOT)?IN|\bNEQ\b", a)  # those carry their own operator: leave to the generic paths
     mb = re.search(r"\baged?\s+(?:of\s+|between\s+)?(\d+)\s*(?:-|to|–|and)\s*(\d+)\b", a)
-    if mb and (mb.group(1), mb.group(2)) in AGE_BANDS:
+    if mb and (mb.group(1), mb.group(2)) in AGE_BANDS and not listed_or_neq:
         return _finish("event.customer.age_band", "eq", AGE_BANDS[(mb.group(1), mb.group(2))], a, problems, neg=_neg(a))
     mb2 = re.search(r"(?<![\d-])(18-25|26-35|36-45|46-59)(?![\d-])", a)
     if mb2 and "«" not in a and not re.search(r"OP(?:NOT)?IN|NEQ", a):
         return _finish("event.customer.age_band", "eq", mb2.group(1), a, problems, neg=_neg(a))
-    if re.search(r"\baged?\s+(?:of\s+)?60\s*(?:ORMORE|\+|and\s+(?:over|above|older)|or\s+older)|\b60\+", a):
+    if re.search(r"\baged?\s+(?:of\s+)?60\s*(?:ORMORE|\+|and\s+(?:over|above|older)|or\s+older)|\b60\+", a) and not listed_or_neq:
         return _finish("event.customer.age_band", "eq", "60+", a, problems, neg=_neg(a))
 
     ms = re.search(r"\b(ATLEAST|NOMORETHAN|MORETHAN|LESSTHAN)\s+(?:the\s+string\s+)?«q(\d+)»|(?:the\s+string\s+)?«q(\d+)»\s+(ORMORE|ORLESS)", a)
@@ -775,8 +778,10 @@ def resolve(phrase: str, m: Masks, problems: list, filt=None, value=None, op=Non
             return "event.success"
         return None
     # geo vs home geo: comparing to a literal place is the event's own field
-    if _has(s, r"(?:home|usual)\s+(?:city|district|geo|town|area|place|location|city_or_district)") and isinstance(value, bool):
-        return "txn.geo_is_home"
+    home = r"(?:home|usual)\s+(?:city|district|geo|town|area|place|location|city_or_district)"
+    if _has(s, home) and (isinstance(value, bool)
+                          or _has(re.sub(home, " ", s), r"\bmade\b|\bhappened\b|\bwhere\b|\bplace\b|\blocation\b|\bgeo\b")):
+        return "txn.geo_is_home"  # the event's place compared with home, whatever the value's type
     if re.match(r"(?:its|their|the\s+same\s+one's)\b", s) and m.last_entity and not re.search(r"payee|beneficiar|merchant|recipient", s):
         s = m.last_entity + " " + s
     ef = _enum_field(value)
@@ -823,9 +828,9 @@ def compile_text(text: str):
     c = t
     for pat in OUTCOME_STRIP:
         c = re.sub(pat, " ", c)
-    back = re.search(r"\b(?:if|when|whenever|once)\s+(both|all(?:\s+(?:of\s+)?(?:these|those|them|three|four|five|the\s+above))?|either(?:\s+of\s+(?:these|those|them))?|any(?:\s+(?:one\s+)?of\s+(?:these|those|them))?|so|(?:that|this|these|those)(?:\s+(?:is|are)\s+the\s+case)?)\s*(?:(?:are|is|holds?|apply|applies|happen|happens)(?:\s+(?:true|met|together))?)?\s*,", c)
+    back = re.search(r"\b(?:if|when|whenever|once)\s+(both|all(?:\s+(?:of\s+)?(?:these|those|them|three|four|five|the\s+above|that|this|it))?|all\s+(?:three|four|five)\s+of\s+(?:these|those|them)|either(?:\s+of\s+(?:these|those|them))?|any(?:\s+(?:one\s+)?of\s+(?:these|those|them))?|(?:at\s+least\s+)?one\s+of\s+(?:these|those|them)|they|so|(?:that|this|these|those)(?:\s+(?:is|are)\s+the\s+case)?)\s*(?:(?:are|is|holds?|apply|applies|happen|happens)(?:\s+(?:all\s+)?(?:true|met|together))?)?\s*,", c)
     if back and re.search(r"[a-z0-9«]", c[:back.start()]):
-        kind = "any one of these" if re.match(r"(?:either|any)", back.group(1)) else "all of these"
+        kind = "any one of these" if re.match(r"(?:either|any|at\s+least|one\b)", back.group(1)) else "all of these"
         sents = [x for x in re.split(r"\s*\.\s*", c[:back.start()]) if re.search(r"[a-z0-9«]", x)]
         c = kind + " : " + " , ".join(sents) if len(sents) > 1 else (sents[0] if sents else "")
     else:
