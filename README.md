@@ -128,7 +128,8 @@ python tests/replay.py http://localhost:8000 tests/fixtures/night0.json tests/ni
   blind by separate agents.
 
 Latest results: all nights 0 mismatches (local and in Docker); parser 217/217 on the dev corpora, 67/68 and
-104/104 on the held-out sets a and b, 60/60 and 30/30 on held-out sets c and d (written blind from the spec).
+104/104 on the held-out sets a and b, 60/60 and 30/30 on held-out sets c and d (written blind from the spec),
+11/11 on set e (outcome forms) and 54/54 on set f (free wordings of facts that the parser used to misread).
 
 ## Tech stack
 

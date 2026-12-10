@@ -1,0 +1,920 @@
+[
+ {
+  "id": "f01",
+  "text": "If the money the customer could still spend just before this payment is less than 5000 Taka, hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "account.balance",
+    "op": "lt",
+    "value": 5000
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "f02",
+  "text": "If what is left to spend in the account before this event is less than 5000 Taka, hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "account.balance",
+    "op": "lt",
+    "value": 5000
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "f03",
+  "text": "If the payee has never been paid by this customer before, hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "counterparty.is_new",
+    "op": "eq",
+    "value": true
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "f04",
+  "text": "If this is the first time the customer is paying this payee, hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "counterparty.is_new",
+    "op": "eq",
+    "value": true
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "f05",
+  "text": "If the bank's analysts have confirmed the payee as a fraudster, hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "counterparty.confirmed_fraud",
+    "op": "eq",
+    "value": true
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "f06",
+  "text": "If the customer saved this payee as a beneficiary 10 minutes ago or less, hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "counterparty.mins_since_beneficiary_add",
+    "op": "lte",
+    "value": 10
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "f07",
+  "text": "If the customer first paid this payee 2 days ago or less, hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "counterparty.first_seen_days",
+    "op": "lte",
+    "value": 2
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "f08",
+  "text": "If the amount is 300 percent or more of the customer's average monthly outgoing amount, hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "txn.amount_pct_of_monthly_avg",
+    "op": "gte",
+    "value": 300
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "f09",
+  "text": "If the hour on the Dhaka clock when it happened is 3 or less, hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "txn.hour",
+    "op": "lte",
+    "value": 3
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "f10",
+  "text": "If it was made somewhere other than the customer's usual city, hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "txn.geo_is_home",
+    "op": "eq",
+    "value": false
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "f11",
+  "text": "If the customer's account was opened less than 30 days ago, hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "event.customer.account_age_days",
+    "op": "lt",
+    "value": 30
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "f12",
+  "text": "If the customer had not been active for 180 days or more before tonight, hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "event.customer.last_active_days",
+    "op": "gte",
+    "value": 180
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "f13",
+  "text": "If the login did not work, hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "event.success",
+    "op": "eq",
+    "value": false
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "f14",
+  "text": "If the customer is an expat family, hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "event.customer.segment",
+    "op": "eq",
+    "value": "EXPAT_FAMILY"
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "f15",
+  "text": "If the card was used online, hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "event.entry_mode",
+    "op": "eq",
+    "value": "ONLINE"
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "f16",
+  "text": "If the money is going to an account at this same bank, hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "event.rail",
+    "op": "eq",
+    "value": "INTERNAL"
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "f17",
+  "text": "If the number of different accounts that sent transfers to this payee in the 60 minutes before this one, counting this transfer too, is 3 or more, hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "f.senders_to_cp_60m",
+    "op": "gte",
+    "value": 3
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "f18",
+  "text": "If the number of different accounts that sent transfers to this payee in the 60 minutes before this one, not counting this transfer, is 3 or more, hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "f.payers_60m",
+    "op": "gte",
+    "value": 3
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "f19",
+  "text": "If the total of all outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from this account in the 30 minutes before this one, together with this one, is 50000 Taka or more, hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "f.out_sum_30m_inc",
+    "op": "gte",
+    "value": 50000
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "f20",
+  "text": "If the total of the outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from this account in the 30 minutes before this one is 50000 Taka or more, hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "f.out_sum_30m",
+    "op": "gte",
+    "value": 50000
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "f21",
+  "text": "If the memo on the account's most recent earlier transfer is \"gift\", hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "f.last_memo",
+    "op": "eq",
+    "value": "gift"
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "f22",
+  "text": "If the memo on the account's most recent earlier transfer or MFS cash-out is \"gift\", hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "f.last_out_memo",
+    "op": "eq",
+    "value": "gift"
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "f23",
+  "text": "If the customer's last successful login was 5 minutes ago or less, hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "f.mins_since_login",
+    "op": "lte",
+    "value": 5
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "f24",
+  "text": "If the customer's last unsuccessful login attempt was 5 minutes ago or less, hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "f.mins_since_fail",
+    "op": "lte",
+    "value": 5
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "f25",
+  "text": "If the device used has seen 2 or more logins that didn't work in the 30 minutes before this event, hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "f.dev_fail_30m",
+    "op": "gte",
+    "value": 2
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "f26",
+  "text": "If the customer had 2 or more logins that didn't work in the 25 minutes before this event, hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "f.failed_25m",
+    "op": "gte",
+    "value": 2
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "f27",
+  "text": "If the customer logged in from 3 or more distinct devices in the 60 minutes before this event, hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "f.devices_60m",
+    "op": "gte",
+    "value": 3
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "f28",
+  "text": "If 3 or more different customers used this device for logins or transfers in the 60 minutes before this event, hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "f.dev_people_60m",
+    "op": "gte",
+    "value": 3
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "f29",
+  "text": "If this card was used for 3 or more card payments of 100 Taka or less in the 10 minutes before this one, hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "f.small_card_10m",
+    "op": "gte",
+    "value": 3
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "f30",
+  "text": "If this device was used for 2 or more transfers or MFS cash-outs of 10000 Taka or more in the 60 minutes before this event, hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "f.dev_big_60m",
+    "op": "gte",
+    "value": 2
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "f31",
+  "text": "If the account sent 20000 Taka or more in total in transfers to payees it had never paid before, in the 90 minutes before this one, hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "f.out_new_sum_90m",
+    "op": "gte",
+    "value": 20000
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "f32",
+  "text": "If the largest earlier MFS cash-out from this account in the 45 minutes before this one is 20000 Taka or more, hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "f.cash_max_45m",
+    "op": "gte",
+    "value": 20000
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "f33",
+  "text": "If the customer cashed out through an MFS agent 2 or more times in the 60 minutes before this one, hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "f.cash_count_60m",
+    "op": "gte",
+    "value": 2
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "f34",
+  "text": "If the account's cash was paid out by 3 or more different MFS agents in the 90 minutes before this event, this one included, hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "f.agents_90m",
+    "op": "gte",
+    "value": 3
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "f35",
+  "text": "If the device the customer most recently changed to is \"D-9\", hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "f.new_device",
+    "op": "eq",
+    "value": "D-9"
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "f36",
+  "text": "If the login failed, hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "event.success",
+    "op": "eq",
+    "value": false
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "f37",
+  "text": "If the login was unsuccessful, hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "event.success",
+    "op": "eq",
+    "value": false
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "f38",
+  "text": "If the login did not succeed, hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "event.success",
+    "op": "eq",
+    "value": false
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "f39",
+  "text": "If whether the login worked is false, hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "event.success",
+    "op": "eq",
+    "value": false
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "f40",
+  "text": "If the login worked is false, hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "event.success",
+    "op": "eq",
+    "value": false
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "f41",
+  "text": "If the login's success is false, hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "event.success",
+    "op": "eq",
+    "value": false
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "f42",
+  "text": "If it's an internal transfer, hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "event.rail",
+    "op": "eq",
+    "value": "INTERNAL"
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "f43",
+  "text": "If it was sent over the internal rail, hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "event.rail",
+    "op": "eq",
+    "value": "INTERNAL"
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "f44",
+  "text": "If it was sent within the bank, hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "event.rail",
+    "op": "eq",
+    "value": "INTERNAL"
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "f45",
+  "text": "If it's a transfer to another account at the same bank, hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "event.rail",
+    "op": "eq",
+    "value": "INTERNAL"
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "f46",
+  "text": "If the number of different MFS agents who paid out cash-outs from the same account in the 90 minutes before this event, this one included, is 3 or more, hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "f.agents_90m",
+    "op": "gte",
+    "value": 3
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "f47",
+  "text": "If the account's MFS cash-outs in the 90 minutes before this event, the current one included, went through 3 or more different agents, hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "f.agents_90m",
+    "op": "gte",
+    "value": 3
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "f48",
+  "text": "If cash was taken out of this account through 3 or more different MFS agents in the 90 minutes before this event, counting this one, hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "f.agents_90m",
+    "op": "gte",
+    "value": 3
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "f49",
+  "text": "If the new device from the customer's latest device change is \"D-9\", hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "f.new_device",
+    "op": "eq",
+    "value": "D-9"
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "f50",
+  "text": "If the device the customer last switched to is \"D-9\", hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "f.new_device",
+    "op": "eq",
+    "value": "D-9"
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "f51",
+  "text": "If the device after the customer's most recent earlier device change is \"D-9\", hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "f.new_device",
+    "op": "eq",
+    "value": "D-9"
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "f52",
+  "text": "If the method of the customer's most recent password reset is \"CALL_CENTER\", hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "f.last_reset_method",
+    "op": "eq",
+    "value": "CALL_CENTER"
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "f53",
+  "text": "If the customer's latest password reset was done by \"CALL_CENTER\", hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "f.last_reset_method",
+    "op": "eq",
+    "value": "CALL_CENTER"
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "f54",
+  "text": "If the customer's last password reset was through \"CALL_CENTER\", hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "f.last_reset_method",
+    "op": "eq",
+    "value": "CALL_CENTER"
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ }
+]

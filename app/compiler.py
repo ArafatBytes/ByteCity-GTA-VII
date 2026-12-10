@@ -22,13 +22,13 @@ NUMWORDS = {"two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "e
 
 # ---------------------------------------------------------------- vocabulary
 TYPE_RE = [  # plain names of event types (history types inside fact phrases)
-    ("MFS_CASHOUT", r"mfs[\s-]*cash[\s-]*outs?|cash[\s-]*outs?|cashouts?|cashed out|cashing out"),
+    ("MFS_CASHOUT", r"mfs[\s-]*cash[\s-]*outs?|cash[\s-]*outs?|cashouts?|cashed out|cashing out|cash (?:was |were |got |been )?(?:taken|paid|drawn|withdrawn) out|\bmfs agents?\b"),
     ("CARD_TXN", r"card payments?|card transactions?|card txns?|card charges?|card purchases?"),
     ("BILL_PAY", r"bill payments?|bills? paid|paid (?:a |any )?bills?|\bbills?\b(?! ?category)"),
     ("TRANSFER", r"\btransfers?\b|\btransferred\b"),
     ("LOGIN", r"log[\s-]?ins?\b|logged in|\blog in|logging in|sign[\s-]?ins?\b|signed in"),
     ("SIM_SWAP", r"\bswaps?\b|\bswapped\b|sim swaps?|sim(?: card)? (?:was |were |has been |had been |been |got )?(?:last |most recently |recently )?(?:swapped|replaced)|swapped (?:their |the |his |her )?sim"),
-    ("DEVICE_CHANGE", r"device changes?|changed (?:their |the |its |his |her )?devices?|(?:moved|switched) .{0,40}?(?:to )?(?:a )?(?:new|another|different) device|changes? of device"),
+    ("DEVICE_CHANGE", r"device changes?|changed (?:their |the |its |his |her )?devices?|(?:moved|switched) .{0,40}?(?:to )?(?:a )?(?:new|another|different) device|changes? of device|\bdevice\b.{0,60}?\b(?:switched|moved|changed) (?:over )?to\b"),
     ("PASSWORD_RESET", r"\bresets?\b(?!\s+method)|password resets?|reset (?:of )?(?:their |the |his |her )?password|password (?:was |got |has been |had been |been )?(?:last |most recently |recently )?reset"),
     ("BENEFICIARY_ADD", r"beneficiary adds?|added .{0,40}?(?:as )?(?:a )?beneficiar|beneficiar\w* (?:was |were )?added"),
 ]
@@ -562,6 +562,8 @@ def _predicate(a, m, problems):
     mr = re.search(r"\b(?:by|over|via|on|through|using|across)\s+(?:the\s+)?(npsb|beftn|rtgs|internal)\b|\b(npsb|beftn|rtgs|internal)\s+(?:rail\s+)?transfer", s)
     if mr:
         return {"fact": "event.rail", "op": "neq" if neg else "eq", "value": (mr.group(1) or mr.group(2)).upper()}
+    if re.search(r"\bsame\s+bank\b|\b(?:within|inside)\s+(?:the|this|our)\s+bank\b|\bat\s+this\s+bank\b", s):
+        return {"fact": "event.rail", "op": "neq" if neg else "eq", "value": "INTERNAL"}
     # booleans
     fact = resolve(a, m, problems, op="eq", value=True, predicate=True)
     if fact == "counterparty.is_new":
@@ -571,7 +573,7 @@ def _predicate(a, m, problems):
         neg2 = neg or bool(re.search(r"\boutside\b|\baway\s+from\b|\bother\s+than\b|\belsewhere\b|\bdiffer", s))
         return {"fact": fact, "op": "eq", "value": not neg2}
     if fact == "event.success":
-        ok = bool(re.search(r"succe|worked|went through", s)) and not re.search(r"fail|unsuccess", s)
+        ok = bool(re.search(r"succe|\bwork|(?:went|go|goes|gone)\s+through", s)) and not re.search(r"fail|unsuccess", s)
         return {"fact": fact, "op": "eq", "value": ok != neg if ok or not re.search(r"fail", s) else neg}
     # segment / entry mode said in words
     for pat, val in ENUM_WORDS:
@@ -613,7 +615,9 @@ def _descriptor(s: str, filt):
     # measure
     if _has(s, r"\bminutes?\b") and _has(s, r"\b(?:since|ago|passed|elapsed|gone\s+by)\b|\bhow\s+long\b"):
         d["measure"] = "since"
-    elif _has(s, r"\b(?:memo|note|message|method|way|how)\b|\bnew\s+device\b|\bmoved\b.*\bto\b|\bswitched\b.*\bto\b") and _has(s, r"\blatest\b|\blast\b|\bmost\s+recent|\bprevious\b|\bprior\b|\bearlier\b|\bthat\b"):
+    elif (_has(s, r"\b(?:memo|note|message|method|way|how)\b|\bnew\s+device\b|\bmoved\b.*\bto\b|\bswitched\b.*\bto\b")
+          or (_has(s, r"\bdevice\s+after\b|\bchanged\b.*\bto\b|\breset\b(?:\s+\w+){0,3}?\s+(?:by|via|through|using|with)\b")
+              and not _has(s, r"\bnumber\s+of\b|\bhow\s+many\b|\btimes\b|\bminutes?\b"))) and _has(s, r"\blatest\b|\blast\b|\bmost\s+recent|\bprevious\b|\bprior\b|\bearlier\b|\bthat\b"):
         d["measure"] = "last"
     elif _has(s, r"\blargest\b|\bbiggest\b|\bhighest\b|\bmaximum\b|\bmax\b|\bsingle\s+largest\b|\blargest\s+single\b"):
         d["measure"] = "max"
@@ -656,7 +660,7 @@ def _descriptor(s: str, filt):
     if f is None:
         if _has(s, r"\bfail|\bunsuccessful|wrong\s+password|did\s*n[o']t\s+work|\bnot\s+succe"):
             f = "failed"
-        elif _has(s, r"\bsuccess|\bsucceed|\bworked\b|went\s+through"):
+        elif _has(s, r"\bsuccess|\bsucceed|\bworked\b") or (_has(s, r"went\s+through") and _has(s, r"\blog")):
             f = "succeeded"
         elif _has(s, r"never\s+(?:been\s+)?paid|new\s+payees?|first[\s-]time|not\s+(?:yet\s+)?paid|n't\s+(?:yet\s+)?paid|never\s+paid|never\s+sent"):
             f = "new_payee"
@@ -740,7 +744,7 @@ FIELD_RULES = [  # (keyword, required pattern, forbidden pattern) checked in ord
     ("event.entry_mode", r"entry\s+mode|\bonline\b|point\s+of\s+sale|\bpos\b|in\s+person|how\s+the\s+card\s+was\s+used", None),
     ("event.old_device_id", r"\bold\s+device|previous\s+device|device\s+before|former\s+device|device\s+.*\bfrom\b", None),
     ("event.new_device_id", r"\bnew\s+device|device\s+after|moved\s+to|device\s+.*\bto\b", None),
-    ("event.method", r"\bmethod\b|how\s+.*\breset|reset\s+(?:by|via|through|using|with)|way\s+.*reset", None),
+    ("event.method", r"\bmethod\b|how\s+.*\breset|reset(?:\s+\w+){0,3}?\s+(?:by|via|through|using|with)\b|way\s+.*reset", None),
     ("event.device_id", r"\bdevice\b", None),
     ("event.memo", r"\bmemo\b|\bnote\b|\bmessage\b|\bdescription\b|\breference\b|\bwrote\b", None),
     ("event.rail", r"\brail\b|\bnpsb\b|\bbeftn\b|\brtgs\b", None),
@@ -793,7 +797,7 @@ def resolve(phrase: str, m: Masks, problems: list, filt=None, value=None, op=Non
                 return kw
         if _has(s, r"(?:home|usual)\s+(?:city|district|geo|town|area|place|location|city_or_district)"):
             return "txn.geo_is_home"
-        if _has(s, r"\bsucce|\bworked\b|\bfailed\b|went\s+through") and _has(s, r"log"):
+        if _has(s, r"\bsucce|\bunsucce|\bwork(?:ed|s)?\b|\bfail(?:ed|s)?\b|(?:went|go|goes|gone)\s+through") and _has(s, r"log"):
             return "event.success"
         return None
     # geo vs home geo: comparing to a literal place is the event's own field
