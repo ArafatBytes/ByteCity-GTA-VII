@@ -1,0 +1,33 @@
+# Production stack on the Contabo VPS, installed at /opt/bytecity/compose.yaml.
+#
+# The VPS already runs Caddy on the host for its other projects, so this stack has no Caddy of its own:
+# the host Caddy terminates TLS for bytecitygtavii.duckdns.org and proxies to 127.0.0.1:8020.
+# The image is built by deploy.sh (tag "live"); CI never ships this file, see deploy/README.md.
+name: bytecity
+
+services:
+  api:
+    image: bytecity-api:live
+    pull_policy: never        # always the locally built image, never a registry lookup
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - journal:/data         # JOURNAL_DIR=/data is set in the Dockerfile
+    ports:
+      - "127.0.0.1:8020:8000" # loopback only; the public entry is the host Caddy
+    # Caps so this project can never starve the other projects on the box.
+    mem_limit: 1g
+    cpus: 2
+    pids_limit: 256
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+volumes:
+  journal:

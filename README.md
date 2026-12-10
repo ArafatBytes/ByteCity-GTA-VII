@@ -36,6 +36,11 @@ Without a domain name, `<server-ip>.sslip.io` works as `DOMAIN`.
 
 The service is fully functional without any key.
 
+### Hosting
+
+Live at https://bytecitygtavii.duckdns.org on a shared Contabo VPS. Every push to `main` runs the unit tests and
+deploys if they pass. Setup, the deploy key and rollback are in [`deploy/README.md`](deploy/README.md).
+
 ### Running without Docker
 
 ```bash
