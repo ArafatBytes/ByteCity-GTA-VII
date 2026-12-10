@@ -155,5 +155,39 @@
    },
    "stop": false
   }
+ },
+ {
+  "id": "e10",
+  "text": "If the memo is null, hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "event.memo",
+    "op": "eq",
+    "value": null
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
+ },
+ {
+  "id": "e11",
+  "text": "If the memo is missing or null, hold it for the analysts as mule activity and keep checking the rest.",
+  "expected": {
+   "when": {
+    "fact": "event.memo",
+    "op": "is_missing",
+    "value": null
+   },
+   "then": {
+    "decision": "HOLD",
+    "reason": "MULE_ACTIVITY",
+    "freeze": false
+   },
+   "stop": false
+  }
  }
 ]

@@ -219,7 +219,9 @@ def _premask(cond: str, m: Masks) -> str:
         (r",?\s*\b(?:counting|including|with|plus|together\s+with|along\s+with|inclusive\s+of)\s+(?:this|the\s+current|the\s+present)\s+(?:one|event|transfer|payment|cash[\s-]*out|transaction)(?:\s+(?:too|as\s+well|itself))?(?:\s+if\s+it\s+(?:qualifies|is\s+[^,]{1,40}?)(?=\s*,|\s*$))?\s*,?", " CURYES "),
         (r",?\s*\b(?:this|the\s+current|the\s+present)\s+(?:one|event|transfer|payment|cash[\s-]*out|transaction)\s+(?:is\s+)?(?:also\s+)?(?:included|counted|counts|too|as\s+well)(?:\s+if\s+it\s+qualifies)?\s*,?", " CURYES "),
         (r",?\s*\b(?:counted|measured|reckoned)\s+(?:on|by)\s+(?:a|the)\s+(?:calendar|clock)\s+in\s+dhaka\s*,?|,?\s*\bby\s+the\s+dhaka\s+(?:clock|calendar)\s*,?|,?\s*\b(?:rounded|counted)\s+down\s*,?|,?\s*\bbefore\s+tonight\b\s*,?|,?\s*\bin\s+whole\s+minutes\s*,?", " "),
-        (r"\b(?:is|are|was)\s+(?:missing\s+or\s+null|null\s+or\s+missing|missing|null|absent)\b", " ISMISSING "),
+        (r"\b(?:is|are|was)\s+(?:missing\s+or\s+null|null\s+or\s+missing|missing|absent)\b", " ISMISSING "),
+        # RL §1.7: is_missing is always "is missing or null"; a bare "is null" compares with the value null (eq)
+        (r"\b(?:is|are|was)\s+null\b", " EQ null "),
         (r"\bno\s+more\s+than\b|\bnot\s+more\s+than\b|\bat\s+most\b", " NOMORETHAN "),
         (r"\bno\s+(?:fewer|less)\s+than\b|\bnot\s+less\s+than\b|\bat\s+least\b", " ATLEAST "),
         (r"\b(?:more|greater|higher|larger|bigger)\s+than\b", " MORETHAN "),

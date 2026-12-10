@@ -16,7 +16,8 @@ logging.basicConfig(level=logging.INFO, stream=sys.stdout, format="%(asctime)s %
 log = logging.getLogger("nightwatch")
 
 # ---- schema: key -> kind. kind = predicate | dict (nested block) | [dict] (array of blocks) ----
-_TS = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$")
+# PS §7.2: "Timestamps are always sent as YYYY-MM-DDTHH:MM:SS+06:00" -- any other offset is malformed.
+_TS = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+06:00$")
 _DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
@@ -107,6 +108,9 @@ def validate(ev):
     _check(ev, TYPES[t], bad)
     if bad:
         return 400, "MISSING_FIELD" if "MISSING_FIELD" in bad else "INVALID_FIELD"
+    # PS §7.2: received_at is "never earlier than ts" -- an earlier one is an impossible value.
+    if datetime.fromisoformat(ev["received_at"]) < datetime.fromisoformat(ev["ts"]):
+        return 400, "INVALID_FIELD"
     if t == "SESSION_START":
         return (400, "INVALID_FIELD") if ev["seq"] != 1 else None
     if "account_id" in TYPES[t] and t != "ANALYST_VERDICT":
