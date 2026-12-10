@@ -1,0 +1,27 @@
+services:
+  api:
+    build: .
+    restart: always
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - journal:/data
+    ports:
+      - "8000:8000"
+  caddy:
+    image: caddy:2
+    restart: always
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on:
+      - api
+volumes:
+  journal:
+  caddy_data:

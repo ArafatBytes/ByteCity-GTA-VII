@@ -196,7 +196,7 @@ def _premask(cond: str, m: Masks) -> str:
         (r"\b(?:is|are|was)\s+(?:one|any)\s+of\s+these\s*:?\s*an\s+empty\s+(?:list|set)(?:\s+of\s+\w+)?(?:\s*,?\s*which\s+is\s+never\s+true)?", " OPIN«lE» "),
         (r",?\s*\b(?:not\s+counting|excluding|without(?:\s+counting)?|leaving\s+out)\s+(?:this|the\s+current|the\s+present)\s+(?:one|event|transfer|payment|cash[\s-]*out|transaction)(?:\s+itself)?\s*,?", " CURNO "),
         (r",?\s*\b(?:this|the\s+current|the\s+present)\s+(?:one|event|transfer|payment|cash[\s-]*out|transaction)\s+(?:is\s+)?(?:not\s+(?:counted|included))\s*,?", " CURNO "),
-        (r",?\s*\b(?:counting|including|with|plus|together\s+with|along\s+with|inclusive\s+of)\s+(?:this|the\s+current|the\s+present)\s+(?:one|event|transfer|payment|cash[\s-]*out|transaction)(?:\s+(?:too|as\s+well|itself|if\s+it\s+qualifies))?\s*,?", " CURYES "),
+        (r",?\s*\b(?:counting|including|with|plus|together\s+with|along\s+with|inclusive\s+of)\s+(?:this|the\s+current|the\s+present)\s+(?:one|event|transfer|payment|cash[\s-]*out|transaction)(?:\s+(?:too|as\s+well|itself))?(?:\s+if\s+it\s+(?:qualifies|is\s+[^,]{1,40}?)(?=\s*,|\s*$))?\s*,?", " CURYES "),
         (r",?\s*\b(?:this|the\s+current|the\s+present)\s+(?:one|event|transfer|payment|cash[\s-]*out|transaction)\s+(?:is\s+)?(?:also\s+)?(?:included|counted|counts|too|as\s+well)(?:\s+if\s+it\s+qualifies)?\s*,?", " CURYES "),
         (r",?\s*\b(?:counted|measured|reckoned)\s+(?:on|by)\s+(?:a|the)\s+(?:calendar|clock)\s+in\s+dhaka\s*,?|,?\s*\bby\s+the\s+dhaka\s+(?:clock|calendar)\s*,?|,?\s*\b(?:rounded|counted)\s+down\s*,?|,?\s*\bin\s+whole\s+minutes\s*,?", " "),
         (r"\b(?:is|are|was)\s+(?:missing\s+or\s+null|null\s+or\s+missing|missing|null|absent)\b", " ISMISSING "),
@@ -554,7 +554,7 @@ def _has(s, pat):
 
 WINDOW_RE = re.compile(r"\b(\d+)\s+minutes?\s+(?:before|prior|preceding|leading\s+up)|\b(?:last|past|previous|preceding)\s+(\d+)\s+minutes?\b|\bwithin\s+(?:the\s+)?(?:last\s+)?(\d+)\s+minutes?\b|\b(?:in|over|during)\s+the\s+(\d+)\s+minutes?\b(?!\s+ago)")
 CUR_RE = re.compile(r"CURYES|including\s+(?:this|the\s+current|the\s+present)|(?:this|the\s+current|the\s+present)\s+(?:one|event|payment|transfer|cash[\s-]*out|card\s+payment|transaction)\s+(?:is\s+)?(?:also\s+)?(?:included|counts?|counted|too|itself|as\s+well)|counting\s+(?:this|the\s+current)|plus\s+this\s+one|this\s+one\s+(?:included|too|as\s+well)|(?:together|along)\s+with\s+this|as\s+well\s+as\s+this|and\s+this\s+one|(?:inclusive\s+of|with)\s+this\s+one")
-FEATURE_SIGNAL = re.compile(r"\bearlier\b|\bprevious(?:ly)?\b|\blatest\b|\bmost\s+recent(?:ly)?\b|\blast\b(?!\s+active)|\bnumber\s+of\b|\bhow\s+many\b|\btimes\b|\bdifferent\b|\bdistinct\b|\bunique\b|\bsum\b|\btotal\b|\btotalled\b|\badded\s+up\b|\bcombined\b|\blargest\b|\bbiggest\b|\bhighest\b|\bmaximum\b|\bsince\b|\bago\b|\balready\b|\bbefore\s+this\b|\bprior\b")
+FEATURE_SIGNAL = re.compile(r"\bthat\s+(?:password\s+reset|device\s+change|transfer|mfs|cash|login|sim\s+swap|reset|change)|\bearlier\b|\bprevious(?:ly)?\b|\blatest\b|\bmost\s+recent(?:ly)?\b|\blast\b(?!\s+active)|\bnumber\s+of\b|\bhow\s+many\b|\btimes\b|\bdifferent\b|\bdistinct\b|\bunique\b|\bsum\b|\btotal\b|\btotalled\b|\badded\s+up\b|\bcombined\b|\blargest\b|\bbiggest\b|\bhighest\b|\bmaximum\b|\bsince\b|\bago\b|\balready\b|\bbefore\s+this\b|\bprior\b")
 
 
 def _descriptor(s: str, filt):
@@ -576,7 +576,7 @@ def _descriptor(s: str, filt):
     # measure
     if _has(s, r"\bminutes?\b") and _has(s, r"\b(?:since|ago|passed|elapsed|gone\s+by)\b|\bhow\s+long\b"):
         d["measure"] = "since"
-    elif _has(s, r"\b(?:memo|note|message|method|way|how)\b|\bnew\s+device\b|device\s+.*\bmoved\s+to\b|\bmoved\s+to\b|\bswitched\s+to\b") and _has(s, r"\blatest\b|\blast\b|\bmost\s+recent|\bprevious\b|\bprior\b|\bearlier\b"):
+    elif _has(s, r"\b(?:memo|note|message|method|way|how)\b|\bnew\s+device\b|device\s+.*\bmoved\s+to\b|\bmoved\s+to\b|\bswitched\s+to\b") and _has(s, r"\blatest\b|\blast\b|\bmost\s+recent|\bprevious\b|\bprior\b|\bearlier\b|\bthat\b"):
         d["measure"] = "last"
     elif _has(s, r"\blargest\b|\bbiggest\b|\bhighest\b|\bmaximum\b|\bmax\b|\bsingle\s+largest\b|\blargest\s+single\b"):
         d["measure"] = "max"
