@@ -8,8 +8,8 @@ until finalists are announced (14 Dec 22:00).
 ## Current state
 
 - **Phase:** step 6 (hardening) and step 7 (README); step 5 waits for VPS details.
-- **Last update:** 10 Dec 2026, 19:03 BST.
-- **Next action:** act on the spec review, write the README, deploy once VPS details arrive.
+- **Last update:** 10 Dec 2026, 18:55 BST.
+- **Next action:** act on the spec review, deploy once VPS details arrive.
 
 ## Steps
 
@@ -25,7 +25,7 @@ until finalists are announced (14 Dec 22:00).
 | 4 | Docker + Caddy, one-command start | done | `docker compose up -d --build`; HTTP, HTTPS, replay and restart verified locally |
 | 5 | Deploy to Contabo, remote verification | waiting | needs VPS IP, SSH user, key |
 | 6 | Hardening and independent spec review | in progress | review agent running on `main/session/facts/journal` |
-| 7 | README, final push, submission | not started | |
+| 7 | README, final push, submission | README done | setup, stack, AI models, coding assistants; submission form still to do |
 | 8 | Repo public at 22:00–22:05 | not started | |
 
 ## Waiting on the team
@@ -60,11 +60,11 @@ until finalists are announced (14 Dec 22:00).
 | 18:48 | `score_parser.py` dev corpora | 217/217 |
 | 18:48 | `score_parser.py` held-out A / B (written blind) | 67/68 / 104/104 (a35 is a debatable reading) |
 | 18:49 | Unit tests after the last parser patches | 47 passed |
-| 18:57 | Full replay after the 18:49 patches, local uvicorn | 12/12 files, 0 mismatches |
-| 19:00 | `docker compose up -d --build`; `/health` on :8000 and via Caddy HTTPS | both `{"status":"ok"}` |
-| 19:01 | Full replay against the container (:8000) | 12/12 files, 0 mismatches; p95 < 100 ms except the deliberate 1.5 s gap |
-| 19:02 | Restart check: 4 events, `docker compose restart api`, resend + continue | duplicates identical after restart; rest of Night 0 correct |
-| 19:03 | POST `/decide` through Caddy HTTPS | 200 ACK |
+| 18:48 | Full replay after the 18:49 patches, local uvicorn | 12/12 files, 0 mismatches |
+| 18:49 | `docker compose up -d --build`; `/health` on :8000 and via Caddy HTTPS | both `{"status":"ok"}` |
+| 18:50 | Full replay against the container (:8000) | 12/12 files, 0 mismatches; p95 < 100 ms except the deliberate 1.5 s gap |
+| 18:51 | Restart check: 4 events, `docker compose restart api`, resend + continue | duplicates identical after restart; rest of Night 0 correct |
+| 18:51 | POST `/decide` through Caddy HTTPS | 200 ACK |
 
 ## Deployment
 
