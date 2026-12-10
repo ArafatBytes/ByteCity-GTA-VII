@@ -8,7 +8,7 @@ until finalists are announced (14 Dec 22:00).
 ## Current state
 
 - **Phase:** steps 0–4 and 6 done, README done; step 5 (deploy) waits for VPS details.
-- **Last update:** 10 Dec 2026, 18:59 BST.
+- **Last update:** 10 Dec 2026, 19:03 BST.
 - **Next action:** deploy once VPS details arrive; then replay all nights against the public URL.
 
 ## Steps
@@ -60,8 +60,8 @@ until finalists are announced (14 Dec 22:00).
 | 18:48 | `score_parser.py` dev corpora | 217/217 |
 | 18:48 | `score_parser.py` held-out A / B (written blind) | 67/68 / 104/104 (a35 is a debatable reading) |
 | 18:49 | Unit tests after the last parser patches | 47 passed |
-| 18:48 | Full replay after the 18:49 patches, local uvicorn | 12/12 files, 0 mismatches |
-| 18:49 | `docker compose up -d --build`; `/health` on :8000 and via Caddy HTTPS | both `{"status":"ok"}` |
+| 18:49 | Full replay after the last parser patches, local uvicorn | 12/12 files, 0 mismatches |
+| 18:50 | `docker compose up -d --build`; `/health` on :8000 and via Caddy HTTPS | both `{"status":"ok"}` |
 | 18:50 | Full replay against the container (:8000) | 12/12 files, 0 mismatches; p95 < 100 ms except the deliberate 1.5 s gap |
 | 18:51 | Restart check: 4 events, `docker compose restart api`, resend + continue | duplicates identical after restart; rest of Night 0 correct |
 | 18:51 | POST `/decide` through Caddy HTTPS | 200 ACK |
@@ -70,6 +70,7 @@ until finalists are announced (14 Dec 22:00).
 | 18:55 | Same 60 nights from one client process | client-bound: its pool delays low seqs > 1.5 s, so the server correctly gives them up (409 STALE). Not a server fault; use several processes for load tests |
 | 18:57 | Independent spec review (Sonnet agent: validation mutation sweep, ledger flows, sequencer fuzz, journal replay, facts edges) | no confirmed deviation; only change: non-string `type` now `UNKNOWN_TYPE` (PS §9 wording). Kept as is, spec silent: reason-code combining (§7.1), shared gap deadline, any `±HH:MM` offset accepted, events after `SESSION_END` processed |
 | 18:59 | Unit tests + full replay in rebuilt container | 47 passed; 0 mismatches |
+| 19:03 | Repo housekeeping | `Available_AI_API-2.md` removed from the repo (kept locally, git-ignored; it holds no keys and remains in the history of commit `80d8769`). Plan brought in line with the code: file layout, module contracts, validation codes, latency bound, journal contents, §7.1 note |
 
 ## Deployment
 

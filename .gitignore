@@ -3,3 +3,4 @@ data/
 __pycache__/
 *.pyc
 .pytest_cache/
+Available_AI_API*.md

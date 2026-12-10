@@ -2,7 +2,7 @@
 
 Byte City AI Hackathon, Mission 01 (online preliminary), 10 Dec 2026, 18:00–22:00 BST.
 Source documents: `Night_Watch_Problem_Statement.pdf` (PS), `Night_Watch_Rule_Language.pdf` (RL),
-`Night_Watch_Night_0.json`, `rules.md`, `Byte-City-Rulebook.pdf`. Searchable text copies are in `spec/` (git-ignored).
+`Night_Watch_Night_0.json`, `rules.md`, `Byte-City-Rulebook.pdf`. Searchable text copies are in `spec/`.
 
 Progress is tracked in `IMPLEMENTATION_STATUS.md`. This file changes only when a decision changes.
 
@@ -55,9 +55,9 @@ your own night"), so the priority is: never time out, never crash, then be exact
 | Language | Python 3.13, Starlette + uvicorn (uvloop, httptools) | The grader's fixture is Python-generated (`-22500.0`), so Python's `int` vs `bool` vs `float`, floor division, `unicodedata` NFC, `str.lower()` and code-point sort match the reference. Integers may exceed 32 bits; Python ints are unbounded. |
 | Process model | **One process, one event loop, one worker** | All state is in memory. A single asyncio loop makes every session's processing race-free without locks. Running 2+ workers would split state and break everything. |
 | State | In-memory dict per `session_id`, authoritative | Fastest possible; nights are tiny and isolated. |
-| Durability | Append-only JSONL journal on a Docker volume, replayed on boot | Survives a crash or VPS reboot during the 48 h window. Stores processed events, responses, given-up seqs and compiled rules. |
+| Durability | Append-only JSONL journal on a Docker volume, replayed on boot | Survives a crash or VPS reboot during the 48 h window. Stores session starts, processed events (with their compiled ruleset) and given-up seqs; responses are rebuilt by replaying them through `apply_event`. Verified with a container restart mid-night. |
 | Database | **No Supabase, local or cloud** | See §2.1. |
-| Rule compilation | LLM (OpenRouter) + deterministic guards + cross-model agreement | See §5. |
+| Rule compilation | Deterministic parser; free OpenRouter models only as a fallback for rules it flags | See §5. |
 | HTTPS | Caddy in the same compose file, automatic certificates | One command, no manual cert work. |
 | Deploy | `docker compose up -d --build` on the Contabo VPS, `restart: always` | Single command, as required. |
 
@@ -83,9 +83,12 @@ never waits on. It is not in scope unless asked for.
 app/main.py       HTTP layer: /health, /decide, JSON parsing, validation (§3)
 app/session.py    Session state, sequencer (§4), pipeline and ledger (§8)
 app/facts.py      Keyword table, feature engine, built-in facts, condition evaluator (§6, §7)
-app/compiler.py   English → compiled rule: OpenRouter client, guards, cache (§5)
+app/compiler.py   English → compiled rule: deterministic parser, cache (§5)
+app/llm.py        Optional fallback: free OpenRouter models, structural guards (§5.3)
+app/rule_language.txt  RL §1.3–§2 text given to the fallback models
 app/journal.py    Append-only journal and boot replay
-tests/            Night replayer, synthetic night generator, rule-text corpus, unit checks
+tests/            replay.py, nights/ (11 synthetic nights), fixtures/night0.json, corpus/ and heldout/
+                  (rule texts with expected trees), score_parser.py, test_facts.py, test_session.py
 Dockerfile  docker-compose.yml  Caddyfile  .env.example  README.md
 ```
 
@@ -93,21 +96,24 @@ Dockerfile  docker-compose.yml  Caddyfile  .env.example  README.md
 
 ```python
 # compiler.py
-async def compile_ruleset(ruleset: dict, deadline: float) -> CompiledRuleset
+def compile_text(text: str) -> (rule, problems)     # rule = {"when", "then", "stop"}; problems = [] when sure
+async def compile_rule(text: str) -> rule            # cached; asks llm.py only if problems and keys are set
+async def compile_ruleset(ruleset: dict) -> CompiledRuleset
 #   CompiledRuleset = {"version", "default": {"decision","reason"},
-#                      "rules": [ {"id","priority","enabled","when","then":{"decision","reason","freeze"},"stop"} ]}
-#   rules sorted by (priority, id). A rule that could not be compiled is dropped and logged. Never raises.
+#                      "rules": [ {"id","priority","when","then":{"decision","reason","freeze"},"stop"} ],
+#                      "facts": [names read by the rules]}
+#   enabled rules only, sorted by (priority, id). Capped by session.COMPILE_CAP_S (5.5 s).
 
 # facts.py
-FEATURES: dict[str, FeatureSpec]          # structured keyword table (§6.3)
-def is_known_fact(name: str) -> bool
-def compute_fact(name: str, event: dict, sess) -> value | MISSING
-def eval_condition(cond: dict, get_fact) -> bool
-def facts_read(compiled_ruleset) -> list[str]   # non-event.* names read by enabled rules, first-seen order
+FEATURES: dict[str, row]                  # structured keyword table (§6.3); KNOWN = all fact names
+def compute_fact(name, event, history, balance, confirmed_fraud) -> value | MISSING
+def eval_condition(cond: dict, lookup) -> bool
+def facts_read(rules) -> list[str]        # non-event.* names read by the rules, first-seen order
 
 # session.py
-class Session: ...                         # all state for one night
-def apply_event(sess, event) -> (status, body)   # synchronous, deterministic, no I/O
+class Session: ...                         # all state for one night; submit() + one _drain() task
+def apply_event(s, ev, compiled=None) -> (status, body)   # synchronous, deterministic, no I/O
+def combine(matched, default) -> (decision, reason_codes)  # §7.1
 ```
 
 `apply_event` is a pure function of (session state, event, compiled ruleset). That is what makes journal replay
@@ -122,7 +128,8 @@ Checked on arrival, before sequencing. An invalid event changes no state, is not
 
 1. Body is not valid JSON or not an object → `400 MALFORMED_JSON`.
 2. Envelope: `session_id`, `seq`, `type`, `ts`, `received_at` absent or `null` → `400 MISSING_FIELD`.
-3. `type` not a known event type → `400 UNKNOWN_TYPE` (non-string `type` → `INVALID_FIELD`).
+3. `type` not a known event type, including a non-string `type` → `400 UNKNOWN_TYPE` (PS §9 wording).
+   Non-string `session_id` → `INVALID_FIELD`.
 4. `session_id` has had no `SESSION_START` (and this is not one) → `400 UNKNOWN_SESSION`.
 5. Required fields of the type absent or `null` → `400 MISSING_FIELD`.
    - `memo` is optional (absent or `null`).
@@ -137,6 +144,7 @@ Checked on arrival, before sequencing. An invalid event changes no state, is not
    - `account_age_days`, `last_active_days`, `avg_monthly_out`: integer ≥ 0. `success`: boolean.
    - `first_seen`: `YYYY-MM-DD` or `null`. All other listed fields: string (`memo`: string when present).
    - `config`: integers for `hold_capacity_per_hour`, `gap_timeout_ms`, `balance`; `accounts` an array; `rules` an object. Rulesets are never validated further (RL §1.1).
+   - `SESSION_START` with `seq` ≠ 1 → `INVALID_FIELD` (spec gives no code; seq 1 is always the start).
 7. Money event `account_id` not in `config.accounts`, or `INTERNAL` transfer whose `counterparty.account_id` is not → `400 UNKNOWN_ACCOUNT`.
 8. `seq` already stored or pending with a different payload → `409 PAYLOAD_MISMATCH`.
 9. `seq` already given up (night moved past it) → `409 STALE_SEQ`.
@@ -158,8 +166,8 @@ Per session:
 - `next_seq` — the next seq to process (starts at 1).
 - `stored[seq] = (status, body)` — the response given; never changes.
 - `pending[seq] = (event, future, arrival_time)` — arrived, waiting for its turn.
-- `gap_deadline[seq]` — when a missing seq will be given up.
-- `given_up` — seqs skipped.
+- `deadlines` — `(upto_seq, time)`: missing seqs below `upto_seq` are given up at `time`.
+- given-up seqs are those below `next_seq` with no stored response.
 - `history` — processed events in seq order, plus indexes for features.
 
 Arrival of a valid event with seq `k`:
@@ -194,7 +202,8 @@ Properties this gives:
   than 1.5 s for gaps.
 - **Idempotency.** Duplicates return the stored response even after a `RULES_UPDATE`, and duplicates of an
   in-flight event wait for the original.
-- **Latency bound.** Worst case for any request: 1.5 s gap wait + 5 s compile cap ≈ 6.5 s < 8 s.
+- **Latency bound.** Worst case for any request: 1.5 s gap wait + 5.5 s compile cap = 7 s < 8 s. In practice
+  the parser compiles a rule in about 3 ms, so the cap only matters when the LLM fallback is used.
 - **Isolation.** No cross-session state.
 
 Sessions are kept after `SESSION_END` so late duplicates and stale copies still get the right answer.
@@ -391,6 +400,10 @@ it can be changed in a minute:
 - `reason_codes` = reasons of the matched rules in evaluation order, first occurrence only, `NONE` dropped;
   if nothing is left → `["NONE"]`.
 
+Checked again after the independent review: neither document settles it, and Night 0 never has two rules
+matching. Alternative if the organisers answer differently: keep only the reasons of rules whose decision equals
+the final decision (a two-line change in `session.combine`).
+
 **Open question for the organisers** (ask on the official channel): with several matched rules, is the decision
 the strictest one, and does `reason_codes` list every matched rule's reason or only those of the winning decision?
 
@@ -480,7 +493,7 @@ deploy verification, README.
 
 ## 11. Needed from the team
 
-1. Git author name and email for commits (machine default differs from the repo owner).
+1. Confirm the git author: commits use the repo's existing identity (Farhan Ishraq).
 2. Optional: free OpenRouter keys (`OPENROUTER_API_KEYS`, comma-separated).
 3. Contabo VPS IP, SSH user and key.
 4. A domain or subdomain pointed at the VPS (A record). Without one, `<ip>.sslip.io` is used.
