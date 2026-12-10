@@ -27,9 +27,9 @@ TYPE_RE = [  # plain names of event types (history types inside fact phrases)
     ("BILL_PAY", r"bill payments?|bills? paid|paid (?:a |any )?bills?|\bbills?\b(?! ?category)"),
     ("TRANSFER", r"\btransfers?\b|\btransferred\b"),
     ("LOGIN", r"log[\s-]?ins?\b|logged in|\blog in|logging in|sign[\s-]?ins?\b|signed in"),
-    ("SIM_SWAP", r"sim swaps?|sim(?: card)? (?:was |were |has been |had been |been |got )?(?:swapped|replaced)|swapped (?:their |the |his |her )?sim"),
+    ("SIM_SWAP", r"\bswaps?\b|\bswapped\b|sim swaps?|sim(?: card)? (?:was |were |has been |had been |been |got )?(?:last |most recently |recently )?(?:swapped|replaced)|swapped (?:their |the |his |her )?sim"),
     ("DEVICE_CHANGE", r"device changes?|changed (?:their |the |its |his |her )?devices?|(?:moved|switched) .{0,40}?(?:to )?(?:a )?(?:new|another|different) device|changes? of device"),
-    ("PASSWORD_RESET", r"password resets?|reset (?:of )?(?:their |the |his |her )?password|password (?:was |got |has been |had been |been )?reset"),
+    ("PASSWORD_RESET", r"\bresets?\b(?!\s+method)|password resets?|reset (?:of )?(?:their |the |his |her )?password|password (?:was |got |has been |had been |been )?(?:last |most recently |recently )?reset"),
     ("BENEFICIARY_ADD", r"beneficiary adds?|added .{0,40}?(?:as )?(?:a )?beneficiar|beneficiar\w* (?:was |were )?added"),
 ]
 TYPE_ANY = "|".join(f"(?:{r})" for _, r in TYPE_RE) + r"|outgoing payments?|outgoing"
@@ -110,6 +110,7 @@ def _outcome(t: str, problems: list):
 class Masks:
     def __init__(self):
         self.q, self.p, self.l, self.t = [], [], [], []
+        self.last_types, self.last_keys, self.last_entity = None, None, None
 
     def add(self, kind, val):
         lst = getattr(self, kind)
@@ -198,7 +199,7 @@ def _premask(cond: str, m: Masks) -> str:
         (r",?\s*\b(?:this|the\s+current|the\s+present)\s+(?:one|event|transfer|payment|cash[\s-]*out|transaction)\s+(?:is\s+)?(?:not\s+(?:counted|included))\s*,?", " CURNO "),
         (r",?\s*\b(?:counting|including|with|plus|together\s+with|along\s+with|inclusive\s+of)\s+(?:this|the\s+current|the\s+present)\s+(?:one|event|transfer|payment|cash[\s-]*out|transaction)(?:\s+(?:too|as\s+well|itself))?(?:\s+if\s+it\s+(?:qualifies|is\s+[^,]{1,40}?)(?=\s*,|\s*$))?\s*,?", " CURYES "),
         (r",?\s*\b(?:this|the\s+current|the\s+present)\s+(?:one|event|transfer|payment|cash[\s-]*out|transaction)\s+(?:is\s+)?(?:also\s+)?(?:included|counted|counts|too|as\s+well)(?:\s+if\s+it\s+qualifies)?\s*,?", " CURYES "),
-        (r",?\s*\b(?:counted|measured|reckoned)\s+(?:on|by)\s+(?:a|the)\s+(?:calendar|clock)\s+in\s+dhaka\s*,?|,?\s*\bby\s+the\s+dhaka\s+(?:clock|calendar)\s*,?|,?\s*\b(?:rounded|counted)\s+down\s*,?|,?\s*\bin\s+whole\s+minutes\s*,?", " "),
+        (r",?\s*\b(?:counted|measured|reckoned)\s+(?:on|by)\s+(?:a|the)\s+(?:calendar|clock)\s+in\s+dhaka\s*,?|,?\s*\bby\s+the\s+dhaka\s+(?:clock|calendar)\s*,?|,?\s*\b(?:rounded|counted)\s+down\s*,?|,?\s*\bbefore\s+tonight\b\s*,?|,?\s*\bin\s+whole\s+minutes\s*,?", " "),
         (r"\b(?:is|are|was)\s+(?:missing\s+or\s+null|null\s+or\s+missing|missing|null|absent)\b", " ISMISSING "),
         (r"\bno\s+more\s+than\b|\bnot\s+more\s+than\b|\bat\s+most\b", " NOMORETHAN "),
         (r"\bno\s+(?:fewer|less)\s+than\b|\bnot\s+less\s+than\b|\bat\s+least\b", " ATLEAST "),
@@ -206,7 +207,7 @@ def _premask(cond: str, m: Masks) -> str:
         (r"\b(?:less|fewer|lower|smaller)\s+than\b", " LESSTHAN "),
         (r"\bor\s+(?:more|greater|higher|above|over|larger|bigger)\b", " ORMORE "),
         (r"\bor\s+(?:less|fewer|lower|below|under|smaller)\b", " ORLESS "),
-        (r"\b(?:is|was|are)\s+not\s+equal\s+to\b|\b(?:isn't|wasn't)\s+equal\s+to\b|\bdoes(?:\s+not|n't)\s+equal\b|\b(?:is|was)\s+(?:something|anything)\s+other\s+than\b|\b(?:is|was)\s+other\s+than\b|\b(?:is|was)\s+different\s+from\b|\bdiffers\s+from\b", " NEQ "),
+        (r"\b(?:is|was|are)\s+not\s+equal\s+to\b|\b(?:isn't|wasn't)\s+equal\s+to\b|\bdoes(?:\s+not|n't)\s+equal\b|\b(?:is|was)\s+(?:something|anything)\s+other\s+than\b|\b(?:is|was)\s+other\s+than\b|\b(?:someone|something|anyone|anything|anywhere|somewhere|one)\s+other\s+than\b|\b(?:is|was)\s+different\s+from\b|\bdiffers\s+from\b", " NEQ "),
         (r"\b(?:is|was|are)\s+equal\s+to\b|\bequals\b|\bequal\s+to\b|\b(?:is|was)\s+exactly\b", " EQ "),
         (r"\bon\s+top\s+of\s+(?:both\s+of\s+|all\s+of\s+|each\s+of\s+)?(?:those|that|these|this|them|it|all\s+that)\b\s*,?", " "),
         (r"\bin\s+addition(?:\s+to\s+(?:that|those|this|these))?\b\s*,?", " "),
@@ -233,7 +234,7 @@ def _premask(cond: str, m: Masks) -> str:
 
 
 # ---------------------------------------------------------------- structure
-SEP_WORDS = {",", ";", "and", "or", "nor"}
+SEP_WORDS = {",", ";", "and", "or", "nor", "but"}
 
 
 class _Parser:
@@ -259,17 +260,17 @@ class _Parser:
             return None
         if "or" in kinds or "nor" in kinds:
             return "or"
-        if "and" in kinds:
+        if "and" in kinds or "but" in kinds:
             return "and"
         return "comma"
 
     def next_conn(self):
         for w in self.t[self.i:]:
-            if w in ("and", "or"):
-                return w
+            if w in ("and", "or", "but"):
+                return "and" if w == "but" else w
         return None
 
-    def parse_list(self, mode, expected=None):
+    def parse_list(self, mode, expected=None, commas=True):
         items = [self.parse_item()]
         kind = mode
         while self.i < len(self.t):
@@ -285,7 +286,7 @@ class _Parser:
             if sep == "comma":
                 if mode is not None:
                     nc = self.next_conn()
-                    if nc is not None and nc != mode:
+                    if (nc is not None and nc != mode) or (nc is None and not commas):
                         self.i = save
                         break
             elif mode is not None and sep != mode:
@@ -326,7 +327,9 @@ class _Parser:
                 self.i = i + k + 2
                 colon_within(6)
                 return kind, n
-        for words, kind in ((["all", "of", "these"], "all"), (["all", "of", "the", "following"], "all"), (["each", "of", "these"], "all"),
+        for words, kind in ((["both", "of", "the", "following"], "all"), (["both", "of", "these"], "all"), (["both", "of", "them"], "all"),
+                            (["either", "of", "the", "following"], "any"), (["any", "one", "of", "them"], "any"),
+                            (["all", "of", "these"], "all"), (["all", "of", "the", "following"], "all"), (["each", "of", "these"], "all"),
                             (["every", "one", "of", "these"], "all"), (["all", "these"], "all"), (["all", "of", "them"], "all"),
                             (["any", "one", "of", "these"], "any"), (["any", "of", "these"], "any"), (["ATLEAST", "one", "of", "these"], "any"),
                             (["one", "of", "these"], "any"), (["any", "one", "of", "the", "following"], "any"), (["any", "of", "the", "following"], "any"),
@@ -351,10 +354,10 @@ class _Parser:
                 return {"not": self.parse_item()}
         if self.peek() == "both" and self.peek(1) != "of":
             self.i += 1
-            return self.parse_list("and")
+            return self.parse_list("and", commas=False)
         if self.peek() == "either" and self.peek(1) != "of":
             self.i += 1
-            return self.parse_list("or")
+            return self.parse_list("or", commas=False)
         if self.peek() == "neither":
             self.i += 1
             return {"not": self.parse_list("or")}
@@ -373,10 +376,17 @@ class _Parser:
             while self.i < len(self.t) and self.t[self.i] not in SEP_WORDS:
                 words.append(self.t[self.i])
                 self.i += 1
-            if (self.peek() == "," and self.peek(1) not in SEP_WORDS and self.peek(1) is not None
-                    and not OPSIG.search(" ".join(words))):
-                self.i += 1
-                continue
+            if self.peek() == "," and self.peek(1) not in SEP_WORDS and self.peek(1) is not None:
+                j = self.i + 1
+                nxt = []
+                while j < len(self.t) and self.t[j] not in SEP_WORDS:
+                    nxt.append(self.t[j])
+                    j += 1
+                tail = " ".join(nxt)
+                if (not OPSIG.search(" ".join(words))
+                        or re.match(r"(?:in|over|during|for|from)\s+the\s+(?:last\s+|past\s+)?\d+\s+minutes?\b(?!.*\b(?:is|was|are)\b)|(?:is|was|are|were|ORMORE|ORLESS|ATLEAST|NOMORETHAN|MORETHAN|LESSTHAN|EQ|NEQ|ISMISSING)\b", tail)):
+                    self.i += 1
+                    continue
             break
         if not words:
             self.problems.append("empty condition item")
@@ -403,6 +413,9 @@ def _atom(a: str, m: Masks, problems: list):
     mb = re.search(r"\baged?\s+(?:of\s+|between\s+)?(\d+)\s*(?:-|to|–|and)\s*(\d+)\b", a)
     if mb and (mb.group(1), mb.group(2)) in AGE_BANDS:
         return _finish("event.customer.age_band", "eq", AGE_BANDS[(mb.group(1), mb.group(2))], a, problems, neg=_neg(a))
+    mb2 = re.search(r"(?<![\d-])(18-25|26-35|36-45|46-59)(?![\d-])", a)
+    if mb2 and "«" not in a and not re.search(r"OP(?:NOT)?IN|NEQ", a):
+        return _finish("event.customer.age_band", "eq", mb2.group(1), a, problems, neg=_neg(a))
     if re.search(r"\baged?\s+(?:of\s+)?60\s*(?:ORMORE|\+|and\s+(?:over|above|older)|or\s+older)|\b60\+", a):
         return _finish("event.customer.age_band", "eq", "60+", a, problems, neg=_neg(a))
 
@@ -422,6 +435,8 @@ def _atom(a: str, m: Masks, problems: list):
             return {"fact": "txn.geo_is_home", "op": "neq", "value": mn.group(1) == "true"}
         neg = bool(re.search(r"\boutside\b|\baway\s+from\b|\bother\s+than\b|\belsewhere\b|\bnot\b|n't\b|NEQ", a))
         return {"fact": "txn.geo_is_home", "op": "eq", "value": not neg}
+    if "ISMISSING" in a and (CMP_PRE.search(a) or CMP_POST.search(a)) and re.search(r"first", a):
+        a = a.replace("ISMISSING", " never paid ")
     if "ISMISSING" in a:
         return _leaf(a.replace("ISMISSING", " "), "is_missing", None, m, problems)
     ml = re.search(r"(OPIN|OPNOTIN|OPCONTAINS)«l(\d+|E)»", a)
@@ -552,7 +567,7 @@ def _has(s, pat):
     return re.search(pat, s) is not None
 
 
-WINDOW_RE = re.compile(r"\b(\d+)\s+minutes?\s+(?:before|prior|preceding|leading\s+up)|\b(?:last|past|previous|preceding)\s+(\d+)\s+minutes?\b|\bwithin\s+(?:the\s+)?(?:last\s+)?(\d+)\s+minutes?\b|\b(?:in|over|during)\s+the\s+(\d+)\s+minutes?\b(?!\s+ago)")
+WINDOW_RE = re.compile(r"\b(\d+)\s+minutes?\s+(?:before|prior|preceding|leading\s+up)|\b(?:last|past|previous|preceding)\s+(\d+)\s+minutes?\b|\bwithin\s+(?:the\s+)?(?:last\s+)?(\d+)\s+minutes?\b|\b(?:in|over|during|for)\s+(?:the|those|these|that|same)\s+(\d+)\s+minutes?\b(?!\s+ago)")
 CUR_RE = re.compile(r"CURYES|including\s+(?:this|the\s+current|the\s+present)|(?:this|the\s+current|the\s+present)\s+(?:one|event|payment|transfer|cash[\s-]*out|card\s+payment|transaction)\s+(?:is\s+)?(?:also\s+)?(?:included|counts?|counted|too|itself|as\s+well)|counting\s+(?:this|the\s+current)|plus\s+this\s+one|this\s+one\s+(?:included|too|as\s+well)|(?:together|along)\s+with\s+this|as\s+well\s+as\s+this|and\s+this\s+one|(?:inclusive\s+of|with)\s+this\s+one")
 FEATURE_SIGNAL = re.compile(r"\bthat\s+(?:password\s+reset|device\s+change|transfer|mfs|cash|login|sim\s+swap|reset|change)|\bearlier\b|\bprevious(?:ly)?\b|\blatest\b|\bmost\s+recent(?:ly)?\b|\blast\b(?!\s+active)|\bnumber\s+of\b|\bhow\s+many\b|\btimes\b|\bdifferent\b|\bdistinct\b|\bunique\b|\bsum\b|\btotal\b|\btotalled\b|\badded\s+up\b|\bcombined\b|\blargest\b|\bbiggest\b|\bhighest\b|\bmaximum\b|\bsince\b|\bago\b|\balready\b|\bbefore\s+this\b|\bprior\b")
 
@@ -576,7 +591,7 @@ def _descriptor(s: str, filt):
     # measure
     if _has(s, r"\bminutes?\b") and _has(s, r"\b(?:since|ago|passed|elapsed|gone\s+by)\b|\bhow\s+long\b"):
         d["measure"] = "since"
-    elif _has(s, r"\b(?:memo|note|message|method|way|how)\b|\bnew\s+device\b|device\s+.*\bmoved\s+to\b|\bmoved\s+to\b|\bswitched\s+to\b") and _has(s, r"\blatest\b|\blast\b|\bmost\s+recent|\bprevious\b|\bprior\b|\bearlier\b|\bthat\b"):
+    elif _has(s, r"\b(?:memo|note|message|method|way|how)\b|\bnew\s+device\b|\bmoved\b.*\bto\b|\bswitched\b.*\bto\b") and _has(s, r"\blatest\b|\blast\b|\bmost\s+recent|\bprevious\b|\bprior\b|\bearlier\b|\bthat\b"):
         d["measure"] = "last"
     elif _has(s, r"\blargest\b|\bbiggest\b|\bhighest\b|\bmaximum\b|\bmax\b|\bsingle\s+largest\b|\blargest\s+single\b"):
         d["measure"] = "max"
@@ -631,11 +646,17 @@ def _descriptor(s: str, filt):
     return d
 
 
-def _resolve_feature(s: str, filt):
+def _resolve_feature(s: str, filt, m=None):
     from app import facts as F
     d = _descriptor(s, filt)
+    if not d["types"] and m is not None and m.last_types and re.search(r"\b(?:ones|them|those|these|same\s+(?:sum|total|count|number|kind)|such\s+payments?|that\s+(?:one|event|payment|reset|change|swap|login))\b", s):
+        d["types"] = m.last_types
+        if not d["keys"] and m.last_keys:
+            d["keys"] = m.last_keys
     if not d["types"]:
         return None, d
+    if m is not None:
+        m.last_types, m.last_keys = d["types"], d["keys"]
     cands = []
     for name, row in F.FEATURES.items():
         if row["measure"] != d["measure"] or frozenset(row["types"]) != d["types"]:
@@ -672,6 +693,7 @@ def _resolve_feature(s: str, filt):
 
 
 FIELD_RULES = [  # (keyword, required pattern, forbidden pattern) checked in order on the fact phrase
+    ("event.account_id", r"\bown\s+account\b|customer's\s+account\s+(?:id|number)", r"payee|beneficiar|recipient"),
     ("event.counterparty.first_seen", r"\bdate\b.*\bfirst|\bfirst\b.*\bdate\b|first[\s_]seen", r"\bdays\b"),
     ("event.customer.avg_monthly_out", r"average\s+monthly|monthly\s+average|avg\s+monthly|usually\s+(?:sends?|spends?|pays?)\s+out", r"percent|%"),
     ("counterparty.confirmed_fraud", r"fraudster|confirmed.*\bfraud|\bfraud\b.*confirmed|known\s+fraud", None),
@@ -735,7 +757,7 @@ def resolve(phrase: str, m: Masks, problems: list, filt=None, value=None, op=Non
     if UNDEF_HINT.search(s):
         return UNDEFINED
     if WINDOW_RE.search(s) or FEATURE_SIGNAL.search(s) or filt:
-        kw, d = _resolve_feature(s, filt)
+        kw, d = _resolve_feature(s, filt, m)
         if kw is not None and not (kw == UNDEFINED and not (d["window"] or d["measure"] != "count" or WINDOW_RE.search(s) or _has(s, r"\bnumber\s+of\b|\bhow\s+many\b|\btimes\b"))):
             if d.get("ambiguous"):
                 problems.append(f"ambiguous feature {d['ambiguous']} for {s!r}")
@@ -755,6 +777,8 @@ def resolve(phrase: str, m: Masks, problems: list, filt=None, value=None, op=Non
     # geo vs home geo: comparing to a literal place is the event's own field
     if _has(s, r"(?:home|usual)\s+(?:city|district|geo|town|area|place|location|city_or_district)") and isinstance(value, bool):
         return "txn.geo_is_home"
+    if re.match(r"(?:its|their|the\s+same\s+one's)\b", s) and m.last_entity and not re.search(r"payee|beneficiar|merchant|recipient", s):
+        s = m.last_entity + " " + s
     ef = _enum_field(value)
     for kw, pat, forbid in FIELD_RULES:
         if _has(s, pat) and not (forbid and _has(s, forbid)):
@@ -762,6 +786,9 @@ def resolve(phrase: str, m: Masks, problems: list, filt=None, value=None, op=Non
                 continue
             if ef and kw in GENERIC and kw != ef:
                 return ef
+            for pre, ent in (("event.beneficiary.", "beneficiary"), ("event.counterparty.", "payee"), ("event.merchant.", "merchant")):
+                if kw.startswith(pre):
+                    m.last_entity = ent
             return kw
     if ef:
         return ef
@@ -796,16 +823,24 @@ def compile_text(text: str):
     c = t
     for pat in OUTCOME_STRIP:
         c = re.sub(pat, " ", c)
-    mi = re.search(r"\b(?:if|when|whenever|in\s+case|provided\s+(?:that\s+)?|as\s+long\s+as|should)\b", c)
-    if mi:
-        c = c[mi.end():]
+    back = re.search(r"\b(?:if|when|whenever|once)\s+(both|all(?:\s+(?:of\s+)?(?:these|those|them|three|four|five|the\s+above))?|either(?:\s+of\s+(?:these|those|them))?|any(?:\s+(?:one\s+)?of\s+(?:these|those|them))?|so|(?:that|this|these|those)(?:\s+(?:is|are)\s+the\s+case)?)\s*(?:(?:are|is|holds?|apply|applies|happen|happens)(?:\s+(?:true|met|together))?)?\s*,", c)
+    if back and re.search(r"[a-z0-9«]", c[:back.start()]):
+        kind = "any one of these" if re.match(r"(?:either|any)", back.group(1)) else "all of these"
+        sents = [x for x in re.split(r"\s*\.\s*", c[:back.start()]) if re.search(r"[a-z0-9«]", x)]
+        c = kind + " : " + " , ".join(sents) if len(sents) > 1 else (sents[0] if sents else "")
+    else:
+        mi = re.search(r"\b(?:if|when|whenever|in\s+case|provided\s+(?:that\s+)?|as\s+long\s+as|should)\b", c)
+        if mi:
+            c = c[mi.end():]
+    c = re.sub(r"(?:(?<=\.)|^)\s*(?:one|two|three|four|five|first(?:ly)?|second(?:ly)?|third(?:ly)?|fourth(?:ly)?|finally|lastly)\s*[:,]", " ", c)
     c = re.sub(r"\s*\.\s*", " . ", c)
     # condition ends at the first sentence break that is followed only by leftovers
     parts = [p for p in c.split(" . ")]
     keep = [p for p in parts if re.search(r"[a-z0-9«]", re.sub(r"\b(?:then|and|or|so|it|this|rule|that)\b|[,;:]", " ", p))]
-    c = " , and ".join(keep) if len(keep) > 1 else (keep[0] if keep else "")
-    if len(keep) > 1:
-        problems.append("condition spans several sentences")
+    if len(keep) > 1 and re.search(r"(?:following|these|things|conditions|both|all|them)(?:\s+(?:two|three|four|five|six|\d+))?(?:\s+(?:things|conditions))?(?:\s+(?:are|is|hold|holds|apply|applies)(?:\s+all)?(?:\s+(?:true|met))?)?\s*:?\s*$", keep[0]):
+        c = keep[0].rstrip(" :") + " : " + " , ".join(keep[1:])
+    else:
+        c = " , and ".join(keep) if len(keep) > 1 else (keep[0] if keep else "")
     c = re.sub(r"^[\s,;:]*(?:then\b)?", "", c)
     for _ in range(3):
         c = re.sub(r"(?:[\s,;:.]|\bthen\b|\band\b|\bor\b)+$", "", c)

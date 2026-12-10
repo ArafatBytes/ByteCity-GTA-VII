@@ -27,7 +27,8 @@ def canon(c):
 def main():
     verbose = "-v" in sys.argv
     items = []
-    for path in sorted(glob.glob("tests/corpus/*.json")):
+    pats = [a for a in sys.argv[1:] if not a.startswith("-")] or ["tests/corpus/*.json"]
+    for path in sorted(p for g in pats for p in glob.glob(g)):
         items += [(path, it) for it in json.load(open(path, encoding="utf-8"))]
     ok = 0
     unsure_right = unsure_wrong = 0
