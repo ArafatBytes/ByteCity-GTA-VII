@@ -359,6 +359,7 @@ MUTATIONS = [  # (builder, [(op, path, value)], expected error)
     (lambda: transfer("S", 2), [("del", "device_id", 0)], "MISSING_FIELD"),
     (lambda: transfer("S", 2), [("set", "rail", None)], "MISSING_FIELD"),
     (lambda: transfer("S", 2), [("set", "type", "FOO")], "UNKNOWN_TYPE"),
+    (lambda: transfer("S", 2), [("set", "type", 5)], "UNKNOWN_TYPE"),
     (lambda: transfer("NOPE", 2), [], "UNKNOWN_SESSION"),
     (lambda: transfer("S", 2), [("set", "amount", 0)], "INVALID_FIELD"),
     (lambda: transfer("S", 2), [("set", "amount", -5)], "INVALID_FIELD"),

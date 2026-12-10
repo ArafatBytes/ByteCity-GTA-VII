@@ -96,9 +96,9 @@ def validate(ev):
     if any(ev.get(k) is None for k in ENVELOPE):
         return 400, "MISSING_FIELD"
     t, sid = ev["type"], ev["session_id"]
-    if type(t) is not str or type(sid) is not str:
+    if type(sid) is not str:
         return 400, "INVALID_FIELD"
-    if t not in TYPES:
+    if type(t) is not str or t not in TYPES:  # PS §9: "type is not one of the event types"
         return 400, "UNKNOWN_TYPE"
     if t != "SESSION_START" and sid not in session.sessions:
         return 400, "UNKNOWN_SESSION"

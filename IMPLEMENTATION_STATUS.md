@@ -7,9 +7,9 @@ until finalists are announced (14 Dec 22:00).
 
 ## Current state
 
-- **Phase:** step 6 (hardening) and step 7 (README); step 5 waits for VPS details.
-- **Last update:** 10 Dec 2026, 18:55 BST.
-- **Next action:** act on the spec review, deploy once VPS details arrive.
+- **Phase:** steps 0–4 and 6 done, README done; step 5 (deploy) waits for VPS details.
+- **Last update:** 10 Dec 2026, 18:59 BST.
+- **Next action:** deploy once VPS details arrive; then replay all nights against the public URL.
 
 ## Steps
 
@@ -24,7 +24,7 @@ until finalists are announced (14 Dec 22:00).
 | 3 | Parser accuracy (replaces model bake-off) | done | dev 217/217; blind held-out 67/68 and 104/104 |
 | 4 | Docker + Caddy, one-command start | done | `docker compose up -d --build`; HTTP, HTTPS, replay and restart verified locally |
 | 5 | Deploy to Contabo, remote verification | waiting | needs VPS IP, SSH user, key |
-| 6 | Hardening and independent spec review | in progress | review agent running on `main/session/facts/journal` |
+| 6 | Hardening and independent spec review | done | review: no confirmed deviation; load and restart checks pass |
 | 7 | README, final push, submission | README done | setup, stack, AI models, coding assistants; submission form still to do |
 | 8 | Repo public at 22:00–22:05 | not started | |
 
@@ -65,9 +65,11 @@ until finalists are announced (14 Dec 22:00).
 | 18:50 | Full replay against the container (:8000) | 12/12 files, 0 mismatches; p95 < 100 ms except the deliberate 1.5 s gap |
 | 18:51 | Restart check: 4 events, `docker compose restart api`, resend + continue | duplicates identical after restart; rest of Night 0 correct |
 | 18:51 | POST `/decide` through Caddy HTTPS | 200 ACK |
-| 18:58 | Parser speed over 389 corpus rules | 2.6 ms per rule |
-| 19:00 | Load: 60 nights at once from 5 client processes (local uvicorn) | 0 mismatches; rush nights p95 < 0.85 s |
-| 19:00 | Same 60 nights from one client process | client-bound: its pool delays low seqs > 1.5 s, so the server correctly gives them up (409 STALE). Not a server fault; use several processes for load tests |
+| 18:54 | Parser speed over 389 corpus rules | 2.6 ms per rule |
+| 18:55 | Load: 60 nights at once from 5 client processes (local uvicorn) | 0 mismatches; rush nights p95 < 0.85 s |
+| 18:55 | Same 60 nights from one client process | client-bound: its pool delays low seqs > 1.5 s, so the server correctly gives them up (409 STALE). Not a server fault; use several processes for load tests |
+| 18:57 | Independent spec review (Sonnet agent: validation mutation sweep, ledger flows, sequencer fuzz, journal replay, facts edges) | no confirmed deviation; only change: non-string `type` now `UNKNOWN_TYPE` (PS §9 wording). Kept as is, spec silent: reason-code combining (§7.1), shared gap deadline, any `±HH:MM` offset accepted, events after `SESSION_END` processed |
+| 18:59 | Unit tests + full replay in rebuilt container | 47 passed; 0 mismatches |
 
 ## Deployment
 
