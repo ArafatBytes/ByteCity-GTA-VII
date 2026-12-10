@@ -65,30 +65,42 @@ REASONS = [("account takeover", "ACCOUNT_TAKEOVER"), ("mule activity", "MULE_ACT
            ("dormant reactivation", "DORMANT_REACTIVATION"), ("no fraud reason", "NONE")]
 DEC_RE = re.compile(r"\b(approv\w*|hold|holds|held|holding|declin\w*)\b")
 NOT_DEC_HOLD = re.compile(r"(?:things|conditions|checks|all|both|these|those|following|which)\s+(?:all\s+)?hold\b|\bhold\s*(?::|true|together|at once)|\bholds\b")
-STOP_RE = re.compile(r"(?:don't|do not|dont|never|not)\s+(?:check|evaluate|look at|consider)\s+any\s+(?:further|more|other|later)\s+rules|no\s+(?:further|more|other|later)\s+rules")
-CONT_RE = re.compile(r"keep\s+(?:on\s+)?checking|continue\s+(?:checking|with)|check\s+the\s+rest")
+STOP_RE = re.compile(r"(?:don't|do not|dont|never|not)\s+(?:check|evaluate|look at|consider)\s+any\s+(?:further|more|other|later)\s+rules|no\s+(?:further|more|other|later)\s+rules"
+                     r"|(?:don't|do not|dont|never)\s+(?:check|evaluate|look at|consider)\s+the\s+(?:rest\b|remaining\s+rules|other\s+rules|later\s+rules|following\s+rules)"
+                     r"|\bskip\s+(?:any|all|the)\s+(?:further|more|other|later|remaining)\s+rules|\bskip\s+the\s+rest\b")
+CONT_RE = re.compile(r"keep\s+(?:on\s+)?checking|continue\s+(?:checking|with)|check\s+the\s+rest|go\s+on\s+(?:checking|to|with)"
+                     r"|check\s+the\s+(?:remaining|other|later|following)\s+rules")
+# what the outcome may name as its object: "decline it", "decline the cash-out", "hold this card payment"
+_OBJ_NOUN = (r"(?:payment|transaction|transfer|event|request|purchase|charge|withdrawal|mfs\s+cash[\s-]*out|cash[\s-]*out|cashout"
+             r"|card\s+payment|card\s+transaction|bill\s+payment)")
+_OBJ = rf"(?:it|this(?:\s+one|\s+(?:(?:outgoing|current|present)\s+)?{_OBJ_NOUN})?|th(?:e|at)\s+(?:(?:outgoing|current|present)\s+)?{_OBJ_NOUN})"
 
 # "... rules after this one" / "after that" / "once it matches" -- never "when it is ..." (that starts a condition)
 _AFTER = (r"(?:\s+after\s+(?:this|that)(?:\s+(?:one|rule))?(?!\s+(?:is|was|are|has|had|matches|happens)\b)"
           r"|\s+(?:once|when|after)\s+(?:this|that|it)(?:\s+(?:one|rule))?\s+(?:matches|has\s+matched|matched|fires|applies)\b)?")
 _THEN = r"(?:then\s+|after\s+(?:that|this)(?:\s+one)?\s*,?\s*)?"
 # "for the analysts", "for analyst review", "for the analysts to review", "for review by the analysts"
-_FOR_ANALYSTS = (r"(?:\s+(?:for|to|by)\s+(?:the\s+)?analysts?(?:'s?)?(?:\s+(?:to\s+)?review)?"
+_FOR_ANALYSTS = (r"(?:\s+(?:for|to|by)\s+(?:the\s+)?analysts?(?:'s?)?(?:\s+(?:to\s+)?(?:review|look\s+at|check|examine|investigate|decide(?:\s+on)?)(?:\s+it)?)?"
                  r"|\s+for\s+(?:an?\s+)?(?:analysts?(?:'s?)?\s+)?review(?:\s+by\s+(?:the\s+)?analysts?)?)?")
-FROZEN_RE = r"(?:the|their|this|its)\s+account\s+(?:gets|get|is|will\s+be|should\s+be|must\s+be|has\s+to\s+be)\s+frozen\b"
+# "the account gets frozen", "with the customer's account frozen"
+FROZEN_RE = (r"(?:the|their|this|its|his|her)\s+(?:[a-z]+(?:'s)?\s+){0,2}?account\s+"
+             r"(?:(?:gets|get|is|will\s+be|should\s+be|must\s+be|has\s+to\s+be|being|be)\s+)?frozen\b")
+_RESTRULES = r"(?:rest(?:\s+of\s+the\s+rules)?|remaining\s+rules|other\s+rules|later\s+rules|following\s+rules|next\s+rules?|rules\s+that\s+follow)"
 OUTCOME_STRIP = [
     r"\b(?:once|when|if|after|as soon as)\s+(?:that|this|it|this rule|the rule|that rule)\s+(?:matches|has matched|matched|fires|applies)\b\s*,?",
-    rf",?\s*(?:\band\s+)?{_THEN}(?:don't|do not|dont|never)\s+(?:check|evaluate|look at|consider)\s+any\s+(?:further|more|other|later)\s+rules\b{_AFTER}",
-    # passive form: "and no further rules should be checked", "no more rules are evaluated"
-    rf",?\s*(?:\band\s+)?{_THEN}no\s+(?:further|more|other|later)\s+rules\b(?:\s+(?:should|must|will|are|is|need\s+to|get|gets)(?:\s+be)?(?:\s+(?:checked|evaluated|looked\s+at|considered))?)?{_AFTER}",
-    rf",?\s*(?:\band\s+)?{_THEN}(?:keep\s+(?:on\s+)?checking|continue\s+checking|check)\s+the\s+rest(?:\s+of\s+the\s+rules)?\b",
-    r",?\s*(?:\band\s+)?(?:also\s+)?freez\w*\s+(?:the|their|this|its|that)\s+account\b",
-    rf",?\s*(?:\band\s+)?{FROZEN_RE}",
-    r",?\s*(?:\bas\s+(?:an?\s+)?|\bfor\s+(?:an?\s+)?)?\b(?:account takeover|mule activity|social engineering scam|card testing|dormant reactivation)\b",
+    rf",?\s*(?:\band\s+)?{_THEN}(?:don't|do not|dont|never)\s+(?:check|evaluate|look at|consider)\s+(?:any\s+(?:further|more|other|later)\s+rules|the\s+{_RESTRULES})\b{_AFTER}",
+    # passive form: "and no further rules should be checked", "no more rules are evaluated", "check no further rules"
+    rf",?\s*(?:\band\s+)?{_THEN}(?:(?:check|evaluate|look\s+at|consider|run|apply)\s+)?no\s+(?:further|more|other|later)\s+rules\b(?:\s+(?:should|must|will|are|is|need\s+to|get|gets)(?:\s+be)?(?:\s+(?:checked|evaluated|looked\s+at|considered))?)?{_AFTER}",
+    rf",?\s*(?:\band\s+)?{_THEN}skip\s+(?:(?:any|all|the)\s+(?:further|more|other|later|remaining)\s+rules|the\s+rest(?:\s+of\s+the\s+rules)?)\b{_AFTER}",
+    rf",?\s*(?:\band\s+)?{_THEN}(?:keep\s+(?:on\s+)?checking|continue\s+(?:checking|with|on\s+(?:to|with))|go\s+on\s+(?:checking|to|with)|move\s+on\s+to|check)\s+(?:the\s+)?{_RESTRULES}\b",
+    r",?\s*(?:\band\s+)?(?:also\s+)?freez\w*\s+(?:the|their|this|its|that|his|her)\s+(?:[a-z]+(?:'s)?\s+){0,2}?account\b",
+    rf",?\s*(?:\band\s+)?(?:with\s+)?{FROZEN_RE}",
+    r",?\s*(?:\bas\s+(?:an?\s+)?(?:(?:case|instance)\s+of\s+(?:an?\s+)?|suspected\s+|likely\s+|possible\s+|probable\s+)?|\bfor\s+(?:an?\s+)?(?:suspected\s+)?)?\b(?:account takeover|mule activity|social engineering scam|card testing|dormant reactivation)\b",
     r",?\s*(?:\bwith\s+)?\bno\s+fraud\s+reason\b",
-    rf"\b(?:it|this(?: one)?|the (?:payment|transaction|transfer|event))\s+(?:is|should be|must be|will be|gets|get|has to be)\s+(?:approved|held|declined)\b{_FOR_ANALYSTS}",
-    rf"\bput\s+(?:it|this)\s+on\s+hold\b{_FOR_ANALYSTS}",
-    rf"\b(?:(?:then|we|you|should|must|will|to)\s+)*(?:approve|hold|decline)\b(?:\s+(?:it|this(?:\s+(?:one|event|payment|transaction|transfer))?|the\s+(?:payment|transaction|transfer|event)))?{_FOR_ANALYSTS}",
+    r"\b(?:the\s+|our\s+)?(?:decision|outcome)\s+(?:is|should\s+be|will\s+be|must\s+be)\s+(?:to\s+)?(?=(?:approve|hold|decline|put)\b)",
+    rf"\b{_OBJ}\s+(?:is|should\s+be|must\s+be|will\s+be|gets|get|has\s+to\s+be|needs\s+to\s+be)\s+(?:approved|held|declined|put\s+on\s+hold)\b{_FOR_ANALYSTS}",
+    rf"\bput\s+{_OBJ}\s+on\s+hold\b{_FOR_ANALYSTS}",
+    rf"\b(?:(?:then|we|you|should|must|will|to)\s+)*(?:approve|hold|decline)\b(?:\s+{_OBJ})?{_FOR_ANALYSTS}",
 ]
 
 
@@ -319,6 +331,8 @@ class _Parser:
                 elif sep != kind:
                     self.problems.append("mixed and/or at one level")
             items.append(self.parse_item())
+        if any(_is_drop(x) for x in items):
+            items = [x for x in items if not _is_drop(x)] or [{"all": []}]
         if expected and len(items) != expected:
             self.problems.append(f"spoken list said {expected} items, parsed {len(items)}")
         if len(items) == 1 and mode is None:
@@ -582,8 +596,36 @@ def _predicate(a, m, problems):
                 return {"fact": "event.customer.segment", "op": "neq" if neg else "eq", "value": val}
             if val in ("ONLINE", "POS"):
                 return {"fact": "event.entry_mode", "op": "neq" if neg else "eq", "value": val}
+    if fact in (None, UNDEFINED) and _outcome_leftover(s):
+        # outcome wording the strip list does not know yet (e.g. a leftover "the outgoing payment" or
+        # "keep checking the others"):
+        # it is not a condition, so drop it rather than AND an always-false leaf into the rule
+        problems.append(f"dropped outcome leftover {s!r}")
+        return {DROP: True}
     problems.append(f"cannot read condition {s!r}")
     return {"fact": fact or UNDEFINED, "op": "eq", "value": True}
+
+
+DROP = "_drop"
+_LEFT_WORDS = frozenset("""the a an it this that its their his her one and then also to for as with by of be been being should must will
+gets get put on keep keeping continue continuing go going move check checking checked evaluate evaluating look looking at consider
+considering run apply skip rest remaining other others further more later next following rules rule no any don't do not never
+decline declined declining approve approved approving hold held holding freeze freezing frozen account account's customer customer's
+sender sender's payer payer's owner owner's analyst analysts analyst's analysts' review reviewing decision outcome case suspected likely
+possible payment transaction transfer event cash-out cashout cash out mfs card bill purchase charge withdrawal request outgoing current
+present money , ; :""".split())
+_LEFT_SIGNAL = re.compile(r"\b(?:declin\w*|approv\w*|hold|held|holding|freez\w*|frozen|analysts?|rules?|checking)\b"
+                          rf"|^(?:the|this|that)\s+(?:[a-z-]+\s+)?{_OBJ_NOUN}$")
+
+
+def _outcome_leftover(s: str) -> bool:
+    s = s.lower().strip()
+    words = re.findall(r"[a-z][a-z'-]*|[^\sa-z]", s)
+    return bool(words) and all(w in _LEFT_WORDS for w in words) and bool(_LEFT_SIGNAL.search(s))
+
+
+def _is_drop(c) -> bool:
+    return isinstance(c, dict) and c.get(DROP) is True
 
 
 # ---------------------------------------------------------------- fact resolution
@@ -621,7 +663,11 @@ def _descriptor(s: str, filt):
         d["measure"] = "last"
     elif _has(s, r"\blargest\b|\bbiggest\b|\bhighest\b|\bmaximum\b|\bmax\b|\bsingle\s+largest\b|\blargest\s+single\b"):
         d["measure"] = "max"
-    elif _has(s, r"\bsum\b|\btotal\b|\btotalled\b|\badded\s+up\b|\bcombined\b|\baltogether\b|\bin\s+all\b|\bamounts?\b.*\btogether\b"):
+    elif (_has(s, r"\bsum\b|\btotal\b|\btotalled\b|\badded\s+up\b|\bcombined\b|\baltogether\b|\bin\s+all\b|\bamounts?\b.*\btogether\b"
+                  r"|\b(?:add|adds|adding)\s+up\b|\b(?:amount|amounts|amounted|amounting|come|comes|came|coming)\s+to\b")
+          # "the account sent out 5000 Taka or more in outgoing payments ...": a Taka threshold on what was sent is a sum
+          or (filt is None and _has(s, r"\btaka\b") and _has(s, r"\b(?:sent|paid|spent|moved|transferred|cashed)\b")
+              and not _has(s, r"\bnumber\s+of\b|\bhow\s+many\b|\btimes\b"))):
         d["measure"] = "sum"
     elif _has(s, r"\bdifferent\b|\bdistinct\b|\bunique\b|\bseparate\b"):
         d["measure"] = "distinct"
@@ -770,6 +816,8 @@ EARLY_BUILTINS = [  # history-like wording that belongs to built-ins / customer 
     ("event.customer.account_age_days", r"account\s+(?:was\s+)?(?:opened|created)|opened\s+(?:the|their|this)\s+account|account\s+age|age\s+of\s+(?:the\s+|their\s+)?account|days?\s+old|has\s+existed|been\s+open", r"\bdays?\b"),
     ("txn.amount_pct_of_monthly_avg", r"percent|percentage|%", None),
 ]
+_PAYEE_REF = re.compile(r"\bpayee\b|\brecipient\b|\bcounterparty\b|\b(?:this|the|that)\s+beneficiary\b(?!\s+adds?\b)"
+                        r"|\baccount\s+(?:being\s+)?paid\b|\bperson\s+(?:being\s+)?paid\b")
 UNDEF_HINT = re.compile(r"\bcurrency\b|\bscore\b|\brating\b|\brisk\b|\bincome\b|\bcredit\s+limit\b|\bloyalty\b|\bvelocity\b|\bip\b|\bemail\b|\bphone\b|\bbrowser\b")
 
 
@@ -779,6 +827,11 @@ def resolve(phrase: str, m: Masks, problems: list, filt=None, value=None, op=Non
     s = re.sub(r"\s+", " ", s).strip()
     for kw, pat, need in EARLY_BUILTINS:
         if _has(s, pat) and (need is None or _has(s, need)):
+            if kw == "counterparty.mins_since_beneficiary_add" and not _PAYEE_REF.search(s):
+                # the table only defines "since this customer last added THIS PAYEE as a beneficiary";
+                # a customer-level "latest beneficiary add" is not a keyword, so it reads as missing (RL 1.6 item 5)
+                problems.append(f"beneficiary add without this payee: no keyword fits {s!r}")
+                return UNDEFINED
             return kw
     if UNDEF_HINT.search(s):
         return UNDEFINED

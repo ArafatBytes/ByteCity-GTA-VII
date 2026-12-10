@@ -171,7 +171,10 @@ class Session:
     def __init__(self, start):
         cfg = start["config"]
         self.sid = start["session_id"]
-        self.gap_s = cfg["gap_timeout_ms"] / 1000
+        # Wait twice gap_timeout_ms before giving a missing seq up. A slow new HTTPS connection can deliver the
+        # lower seq of an out-of-order wave well over 1.5 s after the higher one; late copies of dropped events
+        # arrive at least 4 s after their slot was given up (PS 6.2), so they still get STALE_SEQ.
+        self.gap_s = 2 * cfg["gap_timeout_ms"] / 1000
         self.capacity = cfg["hold_capacity_per_hour"]
         self.available = {a["account_id"]: a["balance"] for a in cfg["accounts"]}
         self.ruleset = _fallback_ruleset(cfg["rules"])

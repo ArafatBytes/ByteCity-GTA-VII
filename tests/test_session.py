@@ -180,15 +180,15 @@ def test_gap_timeout_then_stale():
     async def sc(c):
         await post(c, start(gap=300))
         t0 = time.monotonic()
-        r = await post(c, transfer("S", 3, 1000))  # seq 2 missing
+        r = await post(c, transfer("S", 3, 1000))  # seq 2 missing: given up after 2 x gap_timeout_ms
         waited = time.monotonic() - t0
-        assert r[0] == 200 and 0.25 <= waited < 1.0
+        assert r[0] == 200 and 0.55 <= waited < 1.3
         assert await post(c, transfer("S", 2, 1000)) == (409, {"error": "STALE_SEQ"})
         assert (await post(c, transfer("S", 4, 1000)))[1]["balance_after"] == 98000  # night moved on, seq 2 never counted
         # several missing seqs revealed by one arrival share one deadline
         t0 = time.monotonic()
         r = await post(c, transfer("S", 8, 1000))
-        assert r[0] == 200 and time.monotonic() - t0 < 0.7
+        assert r[0] == 200 and time.monotonic() - t0 < 1.0
         for s in (5, 6, 7):
             assert (await post(c, transfer("S", s, 1)))[0] == 409
     run(sc)

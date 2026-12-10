@@ -181,7 +181,8 @@ Every new money event then goes through the same steps, in the order the spec gi
 The parts that took the most care:
 
 - **Ordering.** Each session has a single task that handles events strictly in `seq` order. If a `seq` is
-  missing, the engine waits for it until `gap_timeout_ms` after the first later event arrived, then gives it up.
+  missing, the engine waits for it until twice `gap_timeout_ms` after the first later event arrived, then gives it up
+  (the margin absorbs slow connections; late copies come at least 4 s after a give-up and still get `STALE_SEQ`).
   A copy that turns up after that gets `409 STALE_SEQ`.
 - **Duplicates.** A repeated `seq` with the same payload gets the stored answer back, even while the first copy
   is still being processed. Only `received_at` may differ between copies, as the organisers confirmed.
