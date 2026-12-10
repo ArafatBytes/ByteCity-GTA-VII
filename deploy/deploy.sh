@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Server-side deploy for ByteCity, installed at /opt/bytecity/deploy.sh.
 #
-# It is the forced command of the CI deploy key in /root/.ssh/authorized_keys, so that key can run this
-# script and nothing else. CI sends:   git archive (gzip) of the build context  |  ssh ... "deploy <sha>"
+# It is the forced command of the deploy key in /root/.ssh/authorized_keys, so that key can run this
+# script and nothing else. The deployer sends:   git archive (gzip) of the build context  |  ssh ... "deploy <sha>"
+# (exact command in deploy/README.md).
 #
 # Steps: check the archive, build bytecity-api:<sha>, retag it as :live, recreate the api container,
 # wait for /health, and put the previous image back if the new one does not come up healthy.

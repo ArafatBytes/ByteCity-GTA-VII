@@ -2,7 +2,7 @@
 #
 # The VPS already runs Caddy on the host for its other projects, so this stack has no Caddy of its own:
 # the host Caddy terminates TLS for bytecitygtavii.duckdns.org and proxies to 127.0.0.1:8020.
-# The image is built by deploy.sh (tag "live"); CI never ships this file, see deploy/README.md.
+# The image is built by deploy.sh (tag "live"); a deploy never ships this file, see deploy/README.md.
 name: bytecity
 
 services:

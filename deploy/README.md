@@ -16,32 +16,31 @@ This project fits that layout and touches nothing else:
 The repo's top-level `docker-compose.yml` and `Caddyfile` (with their own Caddy on 80/443) are for a
 machine of its own or local runs. Do not use them on this VPS: their Caddy would collide with the host Caddy.
 
-## CI/CD
+## Deploying an update
 
-`.github/workflows/deploy.yml`:
+There is no automatic deploy. To put the committed `HEAD` live, from the repo root (Git Bash):
 
-- **Push to `main`** (a merged pull request is a push): unit tests, then deploy.
-- **Pull request into `main`**: unit tests only.
-- **Actions → Test and deploy → Run workflow** on `main`: redeploy by hand.
+```bash
+python -m pytest -q tests/test_facts.py tests/test_session.py   # optional, 47 unit tests
+git archive --format=tar.gz HEAD Dockerfile .dockerignore requirements.txt app \
+  | ssh -i ~/.ssh/bytecity_deploy -o IdentitiesOnly=yes root@bytecitygtavii.duckdns.org "deploy $(git rev-parse HEAD)"
+```
 
-The deploy job sends `git archive` of `Dockerfile`, `.dockerignore`, `requirements.txt` and `app/` over SSH. On
+Only committed code is sent: `git archive` of `Dockerfile`, `.dockerignore`, `requirements.txt` and `app/`. On
 the server, `deploy.sh` checks the archive, builds `bytecity-api:<sha>`, retags it `:live`, recreates the
 container and waits up to 90 s for `/health`. If the new version is unhealthy it puts the previous image back
-and the job fails. It keeps the three newest commit images and never prunes anything global.
+and exits non-zero. It keeps the three newest commit images and never prunes anything global. The container
+restarts for a few seconds; the journal is replayed, so no state is lost.
 
 ### The deploy key
 
-The CI key is in `/root/.ssh/authorized_keys` as
+`~/.ssh/bytecity_deploy` is in `/root/.ssh/authorized_keys` as
 `restrict,command="/opt/bytecity/deploy.sh" ssh-ed25519 … bytecity-ci-deploy`: it can run `deploy <sha>` and
-nothing else (no shell, no forwarding). The private half is the repository secret **`DEPLOY_SSH_KEY`**
-(Settings → Secrets and variables → Actions). The workflow pins the server's SSH host key.
+nothing else (no shell, no forwarding). To rotate it: make a new key pair and replace that line (same options).
 
-To rotate it: make a new key pair, replace the `bytecity-ci-deploy` line on the server (same options), update
-the secret.
+### What a deploy does not change
 
-### What CI does not change
-
-CI ships only the build context, so a leaked key cannot change ports, mounts or limits. Changes to
+A deploy ships only the build context, so the key cannot change ports, mounts or limits. Changes to
 `deploy/compose.yaml` or `deploy/deploy.sh` are installed by hand, as root:
 
 ```bash
