@@ -65,6 +65,9 @@ until finalists are announced (14 Dec 22:00).
 | 18:50 | Full replay against the container (:8000) | 12/12 files, 0 mismatches; p95 < 100 ms except the deliberate 1.5 s gap |
 | 18:51 | Restart check: 4 events, `docker compose restart api`, resend + continue | duplicates identical after restart; rest of Night 0 correct |
 | 18:51 | POST `/decide` through Caddy HTTPS | 200 ACK |
+| 18:58 | Parser speed over 389 corpus rules | 2.6 ms per rule |
+| 19:00 | Load: 60 nights at once from 5 client processes (local uvicorn) | 0 mismatches; rush nights p95 < 0.85 s |
+| 19:00 | Same 60 nights from one client process | client-bound: its pool delays low seqs > 1.5 s, so the server correctly gives them up (409 STALE). Not a server fault; use several processes for load tests |
 
 ## Deployment
 
