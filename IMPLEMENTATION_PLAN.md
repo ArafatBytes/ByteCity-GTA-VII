@@ -205,46 +205,37 @@ Sessions are kept after `SESSION_END` so late duplicates and stale copies still 
 
 This is the part that decides Facts (18), Rule engine (14) and Consequences (12).
 
-### 5.1 Approach
+### 5.1 Approach (decided 10 Dec 18:30: deterministic parser first, no paid key)
 
-The wording is free, so a hand-written English parser is not achievable in the time. An LLM reads each rule;
-deterministic code removes every source of error that does not need understanding and checks the rest.
+A hand-written parser in `app/compiler.py`, built on the desk's fixed conventions (RL §1.7). No network on
+the normal path, so compiling is instant and cannot be rate-limited.
 
 Per rule text:
 
-1. **Outcome by deterministic matching.** RL §1.7 fixes the outcome words (form may vary, word never):
-   `approve` / `hold` / `decline`; `account takeover`, `mule activity`, `social engineering scam`,
-   `card testing`, `dormant reactivation`, `no fraud reason`; `freeze the account`;
-   `don't check any further rules` / `keep checking the rest`. Extracted with regexes after quoted strings
-   are removed. The LLM also reports the outcome; on disagreement the deterministic result wins and it is logged.
-2. **Quoted values are never shown to the LLM.** Every `"..."` in the text is replaced by a placeholder
-   (`⟦S1⟧`, `⟦S2⟧`, …) and substituted back verbatim into the compiled tree. This keeps case, spacing and
-   Bangla exact, and makes prompt injection through a rule's quoted values impossible. Customer memos never
-   reach the LLM at all.
-3. **LLM builds the condition tree** (`fact` / `op` / `value`, `all` / `any` / `not`) from the placeholder
-   text, with the whole keyword table and the RL §1.7 conventions in a cached system prompt, the Night 0
-   worked example as a few-shot, temperature 0, JSON output.
-4. **For each feature leaf the LLM also returns a descriptor**: measure (count, distinct, sum, max, last,
-   minutes-since), event types, key (account, customer, card, device, payee), window in minutes, whether the
-   current event counts, filter. Code resolves the descriptor against the structured table (§6.3).
-   - Exactly one keyword fits → use it, even if the LLM named a different one.
-   - No keyword fits (window the table does not have, a risk score, anything undefined) → the leaf reads an
-     **undefined fact**, which is missing (RL §1.6 item 5). It is never snapped to the nearest keyword.
-5. **Guards on the result:**
-   - every `fact` is in the keyword table or explicitly marked undefined;
-   - every `op` is one of the ten operators;
-   - every placeholder is used exactly once;
-   - the multiset of integers in the text equals the integers in the tree's values plus the windows and
-     fixed thresholds of the features used;
-   - boundary phrases agree with operators ("or more" / "at least" → `gte`, "or less" / "no more than" → `lte`,
-     "more than" → `gt`, "less than" → `lt`);
-   - nesting depth ≤ 5.
-6. **Agreement.** Two different models compile each rule in parallel. Equal canonical trees that pass the
-   guards → accept. Otherwise a stronger arbiter model gets the text, both candidates and the guard failures,
-   and its guarded answer is used.
-7. **Cache** by SHA-256 of the rule text, in memory and in the journal. A text is compiled once, ever.
+1. **Quoted values are masked** (`«q0»` …) and restored verbatim, so case, spacing and Bangla are kept exactly.
+2. **Outcome by fixed words**: `approve` / `hold` / `decline`, the six reason phrases, `freeze the account`,
+   `don't check any further rules` / `keep checking the rest`. Exactly one of each is required, otherwise the rule is flagged.
+3. **Condition span**: outcome phrases are stripped; the condition follows `if` / `when`, or precedes a
+   back-reference ("If both are true, …", "If so, …"). Multi-sentence lists ("both of the following. One: … Two: …") are joined.
+4. **Masking before splitting**: comparison words (`ORMORE`, `ATLEAST`, `NEQ`, `ISMISSING`, …), value lists
+   after "is one of" / "is none of" / "contains any of these, ignoring case", parentheses, lists of event kinds
+   ("transfers, MFS cash-outs, card payments or bill payments"), "counting this one" clauses, empty lists/groups.
+5. **Structure** by recursive descent: `both`/`either`/`all of these:`/`any one of these:`/"N things:" /
+   "it is not the case that"; spoken list counts are checked; a bare comma never joins clauses that lack an operator.
+6. **Atoms**: operator and typed value first ("the number 1" stays an int, "the string "7000"" a string), then the
+   fact phrase is resolved **by meaning**: features by a descriptor (measure, event kinds, key, window, filter,
+   current-counts) matched against `facts.FEATURES`; built-ins and event fields by ordered patterns; plain-word
+   enums (RTGS, elderly, aged 60 or more, online, …) pick their field. Anaphora ("the earlier ones", "that reset",
+   "its bank") reuse the previous leaf's context.
+7. **Undefined stays undefined**: a window, key or measure the table lacks → fact `UNDEFINED` (missing), never snapped.
+8. **Fallback**: any rule the parser flags as unsure goes to `app/llm.py` (free OpenRouter models, rotating keys,
+   3.5 s cap) if keys are configured; its answer is used only if it passes structural guards. Otherwise the
+   parser's best reading is used. Cache by rule text.
 
-### 5.2 Conventions the prompt must teach (RL §1.7)
+Measured (tests/score_parser.py): 217/217 on the two development corpora; on two held-out corpora written
+blind by separate agents, 56/68 and 97/104 before any fix for them, 67/68 and 104/104 after general fixes.
+
+### 5.2 Conventions the parser implements (RL §1.7)
 
 - Names are never code names; each phrase fits exactly one keyword. "Outgoing payments" always lists its four kinds.
 - Numbers are digits exactly as in the rule.
@@ -262,21 +253,11 @@ Per rule text:
 - Published enum values may be said in words: "sent by RTGS" → `"RTGS"`, "elderly customers" → `"ELDERLY"`,
   "aged 60 or more" → `"60+"`.
 
-### 5.3 Models
+### 5.3 Models (fallback only)
 
-Free OpenRouter models are limited to about 20 requests/minute and a small daily quota and are served
-best-effort. The grader runs several nights at once for 48 h; a rate-limited compile costs a whole night.
-**Paid models are required; USD 20 of credit is ample** (expected spend is a few dollars).
-
-Final choice is made by a measured bake-off (§9, step 3) on a corpus of rule texts with known answers,
-ranking by exact-tree accuracy first and p95 latency second. Candidates from the live catalogue:
-
-| Role | Candidates |
-|---|---|
-| Primary pair (fast, parallel) | `anthropic/claude-haiku-5.5`, `openai/gpt-6-luna`, `google/gemini-3.8-flash`, `deepseek/deepseek-v4.1-flash` |
-| Arbiter (strong) | `anthropic/claude-sonnet-5.5`, `openai/gpt-6.1-terra` |
-
-The pair must be from two different vendors so one vendor's outage or one model's blind spot cannot decide a rule.
+Free models only, via `OPENROUTER_API_KEYS` (comma-separated, rotated) and `OPENROUTER_MODELS`
+(default `nvidia/nemotron-3-ultra-550b-a55b:free`, `google/gemma-4-31b-it:free`, `meta/muse-ember-1.1:free`).
+Two are raced per unsure rule; first guarded answer wins. With no keys set the service runs parser-only.
 
 ### 5.4 Never answer 422
 
@@ -286,9 +267,9 @@ time, the rules that did compile are used and the failed one is skipped and logg
 
 ### 5.5 Timing
 
-- Compilation starts when the event **arrives**, not when its turn comes, so it overlaps any gap wait.
-- All rules of a ruleset compile in parallel (one call per rule per model).
-- Hard cap 5 s from arrival. A model that has not answered in 2.5 s is hedged with the next candidate.
+- The parser compiles a ruleset in milliseconds; results are cached by rule text.
+- Only rules the parser flags reach the LLM: all such rules in parallel, two models raced, 3.5 s cap.
+- Whole-ruleset cap 5.5 s (`COMPILE_CAP_S`); past it the parser's reading is used.
 - Events behind a `RULES_UPDATE` wait for it in the drain task (§4).
 
 ---
@@ -465,10 +446,10 @@ Deadline 22:00. Code freeze 21:15. Each step ends with a status update and a pus
 | 1 | Parallel build (4 agents, contracts in §2.3) | | |
 | 1a | HTTP + validation + sequencer + pipeline/ledger + journal | `main.py`, `session.py`, `journal.py` | unit checks pass |
 | 1b | Keyword table, features, built-ins, evaluator | `facts.py` | unit checks pass for every table row |
-| 1c | Compiler: prompt, OpenRouter client, guards, cache | `compiler.py` | Night 0 rules compile to the RL §1.7 trees |
+| 1c | Compiler: deterministic parser; OpenRouter free-model fallback | `compiler.py`, `llm.py` | Night 0 rules compile to the RL §1.7 trees |
 | 1d | Tests: Night 0 replayer; synthetic nights (rush, out-of-order, drop + late copy, duplicate, invalid, verdicts, capacity, freeze); rule-text corpus covering every keyword, operator, type trap and undefined-fact trap | `tests/` | runs against any base URL |
 | 2 | Integration | | Night 0 replay is 100% identical; synthetic nights pass |
-| 3 | Model bake-off on the corpus; pick pair + arbiter | model ids in `.env` | ≥ target accuracy, p95 < 3 s |
+| 3 | Parser accuracy on dev corpora and blind held-out corpora | `tests/score_parser.py` | dev 100%, held-out ≥ 95% |
 | 4 | Docker + Caddy; one-command start | `Dockerfile`, compose, `Caddyfile` | `docker compose up -d --build` serves HTTPS |
 | 5 | Deploy to Contabo; replay Night 0 and synthetic nights against the public URL | live URL | all green remotely |
 | 6 | Hardening: concurrent multi-night soak, kill-and-restart recovery check, latency check, independent review of `session.py` and `facts.py` against the spec text | | no failures |
@@ -477,7 +458,7 @@ Deadline 22:00. Code freeze 21:15. Each step ends with a status update and a pus
 
 Target times: step 1 by 19:25, steps 2–3 by 20:00, steps 4–5 by 20:30, step 6 by 21:15.
 
-If time runs short, cut in this order: journal replay, arbiter model, soak test. Never cut: Night 0 parity,
+If time runs short, cut in this order: LLM fallback, soak test, journal replay. Never cut: Night 0 parity,
 deploy verification, README.
 
 ---
@@ -486,9 +467,9 @@ deploy verification, README.
 
 | Risk | Mitigation |
 |---|---|
-| LLM mistranslates a rule | placeholders, descriptor resolution, guards, two-vendor agreement, arbiter, corpus bake-off |
-| LLM slow or down | compile at arrival, 5 s cap, hedging, three vendors, cache, never 422 |
-| OpenRouter credit runs out during the 48 h | USD 20 loaded; spend alert; cheap primary pair |
+| Parser misreads an unseen phrasing | descriptor resolution, blind held-out corpora, unknown → `UNDEFINED`; LLM fallback when unsure |
+| LLM slow or down | parser needs no network; LLM only for flagged rules, 3.5 s cap, never 422 |
+| Free-model rate limits | several keys rotated; parser result used on any failure |
 | Combination rule (§7.1) guessed wrong | isolated in one function; question sent to organisers |
 | Process crash or VPS reboot | global exception guard, `restart: always`, journal replay |
 | Someone starts a second worker | pinned to one worker in the Dockerfile, noted in README |
@@ -500,7 +481,7 @@ deploy verification, README.
 ## 11. Needed from the team
 
 1. Git author name and email for commits (machine default differs from the repo owner).
-2. OpenRouter API key with about USD 20 of credit.
+2. Optional: free OpenRouter keys (`OPENROUTER_API_KEYS`, comma-separated).
 3. Contabo VPS IP, SSH user and key.
 4. A domain or subdomain pointed at the VPS (A record). Without one, `<ip>.sslip.io` is used.
 5. The §7.1 question put to the organisers.
