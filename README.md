@@ -91,9 +91,9 @@ POST /decide ─► main.py: parse + validate (400) ─► session.py: Session.s
 - **Isolation.** Sessions share nothing.
 - **Rulesets are always acknowledged.** `SESSION_START` and `RULES_UPDATE` answer `ACK`. A rule that cannot be
   compiled is skipped and logged.
-- **Several matched rules.** The strictest decision wins (DECLINE > HOLD > APPROVE); reason codes keep
-  evaluation order, without duplicates and without `NONE`. This is our reading of the pipeline in the problem
-  statement and lives in one function, `session.combine`.
+- **Several matched rules.** The strictest decision wins (DECLINE > HOLD > APPROVE). Reason codes come only
+  from the matched rules whose decision is the winning one, in evaluation order, without duplicates and without
+  `NONE`. Both points were confirmed by the organisers on 10 December; the logic is in `session.combine`.
 
 ### Compiling the English rules
 

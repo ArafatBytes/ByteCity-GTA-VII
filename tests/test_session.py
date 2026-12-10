@@ -489,3 +489,26 @@ def test_journal_replay_gives_identical_answers(monkeypatch):
         assert nxt[0] == 200 and nxt[1]["balance_after"] == sent[-2][1][1]["balance_after"] + 1
         assert (await post(c, transfer("S", 12, 1000)))[1]["reason_codes"] == ["ACCOUNT_FROZEN"]
     run(phase2)
+
+
+def test_combine_strictest_wins_reasons_only_from_winning_decision():
+    # Organizer clarification (10 Dec): DECLINE > HOLD > APPROVE; reason_codes only from rules with the winning decision.
+    def r(dec, reason):
+        return {"then": {"decision": dec, "reason": reason, "freeze": False}}
+    hold_mule, decl_ato, appr = r("HOLD", "MULE_ACTIVITY"), r("DECLINE", "ACCOUNT_TAKEOVER"), r("APPROVE", "NONE")
+    assert session.combine([hold_mule, decl_ato, hold_mule, appr], APPROVE) == ("DECLINE", ["ACCOUNT_TAKEOVER"])
+    assert session.combine([appr, hold_mule], APPROVE) == ("HOLD", ["MULE_ACTIVITY"])
+    assert session.combine([hold_mule, r("DECLINE", "NONE")], APPROVE) == ("DECLINE", ["NONE"])
+    assert session.combine([r("APPROVE", "SCAM"), r("APPROVE", "NONE")], APPROVE) == ("APPROVE", ["SCAM"])
+    assert session.combine([r("HOLD", "SCAM"), r("HOLD", "MULE_ACTIVITY"), r("HOLD", "SCAM")], APPROVE) == \
+        ("HOLD", ["SCAM", "MULE_ACTIVITY"])
+
+
+def test_pending_duplicate_with_other_received_at_is_not_a_mismatch():
+    async def sc(c):
+        await post(c, start(gap=400))
+        t3 = transfer("S", 3, 1000)
+        late = dict(t3, received_at="2026-12-10T23:59:59+06:00")
+        r = await asyncio.gather(post(c, t3), post(c, late))
+        assert r[0] == r[1] and r[0][0] == 200
+    run(sc)

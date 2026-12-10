@@ -145,7 +145,6 @@
    "body": {
     "decision": "DECLINE",
     "reason_codes": [
-     "MULE_ACTIVITY",
      "ACCOUNT_TAKEOVER"
     ],
     "matched_rules": [
@@ -190,7 +189,6 @@
    "body": {
     "decision": "DECLINE",
     "reason_codes": [
-     "MULE_ACTIVITY",
      "ACCOUNT_TAKEOVER"
     ],
     "matched_rules": [
@@ -236,7 +234,6 @@
    "body": {
     "decision": "DECLINE",
     "reason_codes": [
-     "MULE_ACTIVITY",
      "ACCOUNT_TAKEOVER"
     ],
     "matched_rules": [

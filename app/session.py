@@ -29,14 +29,16 @@ def ack():
 
 
 def combine(matched, default):
-    """matched = rules that matched, in evaluation order -> (decision, reason_codes)."""
+    """matched = rules that matched, in evaluation order -> (decision, reason_codes).
+    Organizer clarification (10 Dec): the strictest decision wins (DECLINE > HOLD > APPROVE), and
+    reason_codes come only from matched rules whose decision is that winning decision."""
     if not matched:
         return default["decision"], [default["reason"]]
     decision = max((r["then"]["decision"] for r in matched), key=SEVERITY.__getitem__)
     reasons = []
     for r in matched:
         c = r["then"]["reason"]
-        if c != "NONE" and c not in reasons:
+        if r["then"]["decision"] == decision and c != "NONE" and c not in reasons:
             reasons.append(c)
     return decision, reasons or ["NONE"]
 

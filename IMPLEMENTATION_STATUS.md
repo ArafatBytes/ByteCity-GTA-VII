@@ -49,7 +49,7 @@ until finalists are announced (14 Dec 22:00).
 | Always answer ACK to rulesets, never 422 | 422 is never the expected answer |
 | Gap deadline = arrival of the first later event + `gap_timeout_ms` | bounded waits, consistent with the 100 ms stagger and 4 s late-copy margins |
 | Payload identity excludes `received_at` and unlisted fields | the spec says neither is used |
-| Strictest decision wins among matched rules; reasons in evaluation order, deduplicated, `NONE` dropped | implied by PS §10.2 step 6; isolated in `session.combine` |
+| Strictest decision wins among matched rules; reasons only from rules with the winning decision, in evaluation order, deduplicated, `NONE` dropped | confirmed by the organisers on 10 Dec; isolated in `session.combine` |
 
 ## Verification log
 

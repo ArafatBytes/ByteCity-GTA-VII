@@ -397,8 +397,12 @@ it can be changed in a minute:
 
 - no rule matched → `default.decision`, `[default.reason]`, `matched_rules: []`;
 - otherwise decision = strictest among matched rules (`DECLINE` > `HOLD` > `APPROVE`);
-- `reason_codes` = reasons of the matched rules in evaluation order, first occurrence only, `NONE` dropped;
-  if nothing is left → `["NONE"]`.
+- `reason_codes` = reasons of the matched rules **whose decision is the winning decision**, in evaluation order,
+  first occurrence only, `NONE` dropped; if nothing is left → `["NONE"]`.
+
+**Answered by the organisers (10 Dec):** the strictest decision wins (DECLINE > HOLD > APPROVE), and
+`reason_codes` holds reasons only from matched rules whose decision is the winning decision. A duplicate has the
+same session_id, seq and payload, except that `received_at` may differ.
 
 Checked again after the independent review: neither document settles it, and Night 0 never has two rules
 matching. Alternative if the organisers answer differently: keep only the reasons of rules whose decision equals
